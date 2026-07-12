@@ -49,6 +49,11 @@ export interface DocumentValidationError {
 export type DocumentSection =
     | { kind: 'heading'; text: string; level: 1 | 2 }
     | { kind: 'paragraph'; text: string }
+    | { kind: 'metadata'; rows: Array<[string, string]> }
+    | { kind: 'metrics'; items: Array<{ label: string; value: string }> }
+    | { kind: 'total'; label: string; value: string; supportingText?: string }
+    | { kind: 'agenda'; items: string[] }
+    | { kind: 'acceptance'; heading: string; lines: string[] }
     | { kind: 'keyValues'; rows: Array<[string, string]> }
     | { kind: 'table'; headers: string[]; rows: string[][] }
     | { kind: 'note'; text: string }
