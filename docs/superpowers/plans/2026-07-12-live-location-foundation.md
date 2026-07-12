@@ -1,0 +1,291 @@
+# Live Location Foundation Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** Replace the capped full-table demographic download with a stable, live Supabase location directory and single-record demographic queries, while fixing direct-route and CTA navigation failures.
+
+**Architecture:** Supabase remains the only source of truth. A migration adds `location_id` and a security-invoker directory view; the client pages through that narrow view and fetches one explicitly selected demographic row. URL state uses `?location=<id>` and never substitutes fallback data.
+
+**Tech Stack:** React 19.2.3, TypeScript 5.8.2, Vite 6.2.0, React Router 7.12.0, Supabase JS 2.x, Vitest 4.1.10, Testing Library 16.3.2, jsdom 29.1.1.
+
+## Global Constraints
+
+- Always use live Supabase records; no synthetic, cached, neighboring, or hard-coded demographic fallback.
+- Keep the existing seven routes and visual identity.
+- Use `location_id` for identity; never use array indexes or concatenated display names.
+- Do not merge the six observed duplicate display-name groups.
+- Browser credentials are limited to `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`.
+- Public browser access is read-only and protected by explicit grants plus RLS.
+
+---
+
+## File Structure
+
+- Create `supabase/migrations/202607120001_live_location_directory.sql`: identity, constraints, view, grants, and read policy.
+- Create `types/location.ts`: directory, demographic, and query-state types.
+- Create `services/locations.ts`: paginated directory and single-record queries.
+- Create `hooks/useLocationDirectory.ts`: fetch/retry and derived hierarchy.
+- Create `hooks/useLocationDemographics.ts`: selected record, cancellation, and retry.
+- Create `test/setup.ts`, `services/locations.test.ts`, `hooks/useLocationDirectory.test.tsx`, and `hooks/useLocationDemographics.test.tsx`.
+- Modify `services/supabase.ts`, `views/ProposalSection.tsx`, `App.tsx`, `views/VisionSection.tsx`, `views/WinSection.tsx`, `vite.config.ts`, `package.json`, and `README.md`.
+- Create `.env.example` and `vercel.json`.
+
+### Task 1: Test Foundation And Environment Contract
+
+**Files:**
+- Modify: `package.json`
+- Modify: `vite.config.ts`
+- Create: `test/setup.ts`
+- Create: `.env.example`
+- Modify: `services/supabase.ts`
+- Test: `services/supabase.test.ts`
+
+**Interfaces:**
+- Produces: `supabase` client configured from Vite variables and a reusable `npm test` command.
+
+- [ ] **Step 1: Install and pin test dependencies**
+
+Run:
+
+```powershell
+npm install --save-dev vitest@4.1.10 @testing-library/react@16.3.2 @testing-library/jest-dom@6.9.1 jsdom@29.1.1
+```
+
+Expected: dependencies and lockfile update successfully.
+
+- [ ] **Step 2: Add the test scripts and Vitest environment**
+
+Add `"test": "vitest run"` and `"test:watch": "vitest"` to `package.json`. Add this test block inside `defineConfig` in `vite.config.ts`:
+
+```ts
+test: {
+  environment: 'jsdom',
+  setupFiles: ['./test/setup.ts'],
+  clearMocks: true,
+},
+```
+
+Create `test/setup.ts`:
+
+```ts
+import '@testing-library/jest-dom/vitest';
+```
+
+- [ ] **Step 3: Write the failing environment test**
+
+Create `services/supabase.test.ts` that resets modules, removes both Vite variables through `vi.stubEnv`, imports the module, and expects the import to throw `Missing Supabase browser configuration`.
+
+- [ ] **Step 4: Implement the environment-backed client**
+
+Replace hard-coded credentials with:
+
+```ts
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+const publishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+
+if (!supabaseUrl || !publishableKey) {
+  throw new Error('Missing Supabase browser configuration');
+}
+
+export const supabase = createClient(supabaseUrl, publishableKey);
+```
+
+Create `.env.example` with the two variable names and non-secret example values.
+
+- [ ] **Step 5: Verify and commit**
+
+Run `npm test -- services/supabase.test.ts` and `npm run build`. Expected: both pass. Commit as `test: add environment and test foundation`.
+
+### Task 2: Safe Live-Directory Migration
+
+**Files:**
+- Create: `supabase/migrations/202607120001_live_location_directory.sql`
+- Create: `supabase/tests/live_location_directory.sql`
+
+**Interfaces:**
+- Produces: `location_id bigint`, `v_location_directory(location_id, region, province_city, municipality_district)`.
+
+- [ ] **Step 1: Write SQL verification assertions first**
+
+Create a transaction-based SQL test that asserts: 1,782 or more directory rows, no null IDs, unique IDs, 18 or more regions, and read-only `anon` privileges. End the file with `rollback`.
+
+- [ ] **Step 2: Write the migration**
+
+The migration must:
+
+```sql
+alter table public."CompleteComelecData2025"
+  add column if not exists location_id bigint generated by default as identity;
+
+create unique index if not exists complete_comelec_location_id_uidx
+  on public."CompleteComelecData2025" (location_id);
+
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_constraint
+    where conrelid = 'public."CompleteComelecData2025"'::regclass
+      and contype = 'p'
+  ) then
+    alter table public."CompleteComelecData2025"
+      add constraint complete_comelec_location_id_pkey
+      primary key using index complete_comelec_location_id_uidx;
+  end if;
+end $$;
+
+alter table public."CompleteComelecData2025" enable row level security;
+
+drop policy if exists "Public read live Comelec demographics"
+  on public."CompleteComelecData2025";
+create policy "Public read live Comelec demographics"
+  on public."CompleteComelecData2025"
+  for select to anon
+  using (true);
+
+create or replace view public.v_location_directory
+with (security_invoker = true) as
+select
+  location_id,
+  "Region"::text as region,
+  "Province/City"::text as province_city,
+  "City/Municipality/District"::text as municipality_district
+from public."CompleteComelecData2025"
+where "Region" is not null;
+
+revoke all on public."CompleteComelecData2025" from anon;
+grant select on public."CompleteComelecData2025" to anon;
+revoke all on public.v_location_directory from anon;
+grant select on public.v_location_directory to anon;
+```
+
+- [ ] **Step 3: Apply in a controlled Supabase environment**
+
+Use `execute_sql` for iteration, run the SQL assertions, then run Supabase security and performance advisors. Expected: assertions pass and no error-level advisor finding is introduced.
+
+- [ ] **Step 4: Commit**
+
+Commit as `feat: add live location directory schema`.
+
+### Task 3: Typed Location Query Service
+
+**Files:**
+- Create: `types/location.ts`
+- Create: `services/locations.ts`
+- Test: `services/locations.test.ts`
+
+**Interfaces:**
+- Produces: `fetchLocationDirectory(client, pageSize?): Promise<LocationDirectoryEntry[]>`.
+- Produces: `fetchLocationDemographics(client, locationId): Promise<LocationDemographics>`.
+
+- [ ] **Step 1: Define the types**
+
+Define `LocationDirectoryEntry` with numeric `locationId` and three display strings. Define `LocationDemographics` with `locationId`, source column names, totals, and an index signature limited to `string | number | null`.
+
+- [ ] **Step 2: Write pagination and mapping tests**
+
+Mock two full pages and one short page. Assert all rows are returned, `.order('location_id')` and non-overlapping `.range()` calls are used, and snake-case view fields map to camel-case types. Test that a query error throws `LocationDataError` with kind `network`, `permission`, or `missing`.
+
+- [ ] **Step 3: Implement directory pagination**
+
+Use a `while` loop with default page size 500, deterministic ordering, and termination when `data.length < pageSize`. Reject duplicate numeric IDs in the returned directory instead of silently overwriting them.
+
+- [ ] **Step 4: Implement one-record demographic fetch**
+
+Select the exact totals and age/gender columns consumed by chart processing, filter with `.eq('location_id', locationId)`, and call `.single()`. Do not use `select('*')`.
+
+- [ ] **Step 5: Verify and commit**
+
+Run `npm test -- services/locations.test.ts`. Expected: pagination, mapping, errors, and single-record tests pass. Commit as `feat: add typed live location queries`.
+
+### Task 4: Live Location Hooks And URL Restoration
+
+**Files:**
+- Create: `hooks/useLocationDirectory.ts`
+- Create: `hooks/useLocationDemographics.ts`
+- Test: `hooks/useLocationDirectory.test.tsx`
+- Test: `hooks/useLocationDemographics.test.tsx`
+
+**Interfaces:**
+- Produces: `{ entries, regions, provincesFor, locationsFor, status, error, retry }`.
+- Produces: `{ demographics, status, error, retry }` keyed by `locationId`.
+
+- [ ] **Step 1: Write hook tests**
+
+Test loading to success, retry after rejection, sorted unique region/province options, duplicate display names retaining separate IDs, no demographic request for null ID, stale request suppression, and missing-record state.
+
+- [ ] **Step 2: Implement directory state**
+
+Use an incrementing request token in a ref, derive options with pure memoized helpers, and expose `retry` by incrementing a request version.
+
+- [ ] **Step 3: Implement demographic state**
+
+Reset to idle for null IDs, retain the selected ID while loading, and ignore any response whose token is not current.
+
+- [ ] **Step 4: Verify and commit**
+
+Run `npm test -- hooks`. Expected: all hook tests pass. Commit as `feat: add live location state hooks`.
+
+### Task 5: Proposal Integration And Honest States
+
+**Files:**
+- Modify: `views/ProposalSection.tsx`
+- Modify: `App.tsx`
+- Modify: `types.ts`
+- Test: `views/ProposalSection.test.tsx`
+
+**Interfaces:**
+- Consumes: live-directory and demographic hooks.
+- Produces: selected live record and calculator state restored from `?location=`.
+
+- [ ] **Step 1: Write interaction tests**
+
+Test no default LGU, dependent selectors, valid query restoration, invalid ID guidance, directory retry, demographic retry, and two duplicate labels with different option values.
+
+- [ ] **Step 2: Remove the full-table fetch and name matching**
+
+Delete `fullData`, its `select('*')` effect, automatic NCR/Caloocan selection, and `onLguChange` name matching. Store `selectedLocationId: number | null`; derive the display hierarchy from the selected directory entry.
+
+- [ ] **Step 3: Connect URL state**
+
+Use `useSearchParams`. Parse only positive integer IDs. Update with `{ replace: true }` on selector change and restore after the directory succeeds.
+
+- [ ] **Step 4: Render stable loading and error states**
+
+Disable controls during directory loading; show `Loading live locations...`. For errors render the exact messages from the spec and a Retry button. Keep chart dimensions stable while one demographic record loads.
+
+- [ ] **Step 5: Correct source language**
+
+Replace `latest Comelec census data` with `live COMELEC-derived voter demographic data` and add the configured dataset label.
+
+- [ ] **Step 6: Verify and commit**
+
+Run `npm test -- views/ProposalSection.test.tsx` and `npm run build`. Expected: pass with no full-table query. Commit as `feat: use live location records in proposal builder`.
+
+### Task 6: CTA And Vercel Route Reliability
+
+**Files:**
+- Modify: `App.tsx`
+- Modify: `views/VisionSection.tsx`
+- Modify: `views/WinSection.tsx`
+- Create: `vercel.json`
+- Test: `App.test.tsx`
+
+**Interfaces:**
+- Produces: working narrative CTAs and SPA deep-link rewrites.
+
+- [ ] **Step 1: Write navigation tests**
+
+Render with memory history, click `Launch the Partnership`, and assert `/gap`; click `Build Your Proposal`, and assert `/proposal`.
+
+- [ ] **Step 2: Wire React Router navigation**
+
+Use `useNavigate` inside route wrapper components or replace callback buttons with `<Link>`. Remove every `onNavigate={() => {}}`.
+
+- [ ] **Step 3: Add Vercel rewrite and baseline headers**
+
+Create `vercel.json` with `rewrites: [{ "source": "/(.*)", "destination": "/index.html" }]` plus `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, and a permissions policy that disables camera, microphone, and geolocation.
+
+- [ ] **Step 4: Verify and commit**
+
+Run the complete test suite and production build. In a Vercel preview, request each of the seven routes directly and expect HTTP 200. Commit as `fix: connect pitch journey and deep links`.
