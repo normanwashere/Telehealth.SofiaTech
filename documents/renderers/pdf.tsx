@@ -1,56 +1,76 @@
 import React from 'react';
 import { Document, Page, StyleSheet, Text, View, pdf } from '@react-pdf/renderer';
+import { DOCUMENT_DESIGN, DOCUMENT_PRESENTATION } from '../design';
 import { buildDocumentSections } from '../templates';
 import type { DocumentSection, DocumentType, ProposalDocumentData } from '../types';
 
+const { colors } = DOCUMENT_DESIGN;
 const styles = StyleSheet.create({
-    page: { paddingTop: 44, paddingBottom: 44, paddingHorizontal: 46, fontFamily: 'Helvetica', fontSize: 10, color: '#172033' },
-    brand: { color: '#047857', fontSize: 9, fontWeight: 700, marginBottom: 16, textTransform: 'uppercase' },
-    h1: { fontSize: 22, fontWeight: 700, marginBottom: 16, color: '#0f172a' },
-    h2: { fontSize: 14, fontWeight: 700, marginTop: 14, marginBottom: 7, color: '#047857' },
-    paragraph: { lineHeight: 1.5, marginBottom: 9 },
-    note: { marginTop: 8, padding: 9, backgroundColor: '#f1f5f9', color: '#475569', lineHeight: 1.4 },
-    kvRow: { flexDirection: 'row', borderBottomWidth: 0.5, borderBottomColor: '#cbd5e1', paddingVertical: 5 },
-    kvLabel: { width: '38%', color: '#64748b' },
-    kvValue: { width: '62%', fontWeight: 700 },
-    table: { marginVertical: 8, borderWidth: 0.5, borderColor: '#94a3b8' },
-    tableRow: { flexDirection: 'row', borderBottomWidth: 0.5, borderBottomColor: '#cbd5e1' },
-    tableHeader: { backgroundColor: '#e2e8f0', fontWeight: 700 },
-    tableCell: { flexGrow: 1, flexBasis: 0, padding: 6 },
-    signature: { marginTop: 28, width: '55%', borderTopWidth: 0.8, borderTopColor: '#334155', paddingTop: 6 },
-    footer: { position: 'absolute', left: 46, right: 46, bottom: 22, flexDirection: 'row', justifyContent: 'space-between', color: '#64748b', fontSize: 8 },
+    page: { paddingTop: 42, paddingBottom: 54, paddingHorizontal: 42, fontFamily: 'Helvetica', fontSize: 10, color: colors.ink, lineHeight: 1.45 },
+    brandBand: { marginHorizontal: -42, marginTop: -42, marginBottom: 18, paddingHorizontal: 42, paddingTop: 28, paddingBottom: 26, backgroundColor: colors.primary },
+    brandRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 24 },
+    brandName: { color: colors.white, fontSize: 11, fontWeight: 700 },
+    kicker: { color: '#6EE7B7', fontSize: 7.5, marginTop: 3 },
+    headerMeta: { color: '#D1FAE5', fontSize: 7.5, textAlign: 'right', lineHeight: 1.35 },
+    h1: { color: colors.white, fontSize: 24, fontWeight: 700, lineHeight: 1.08 },
+    location: { color: '#D1FAE5', fontSize: 10, marginTop: 8 },
+    h2Row: { flexDirection: 'row', alignItems: 'center', marginTop: 17, marginBottom: 7 },
+    h2Marker: { width: 3, height: 12, backgroundColor: colors.accent, marginRight: 7 },
+    h2: { color: colors.primary, fontSize: 13, fontWeight: 700, textTransform: 'uppercase' },
+    paragraph: { marginBottom: 8, color: '#334A42' },
+    metadata: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 4, borderTopWidth: 0.5, borderLeftWidth: 0.5, borderColor: colors.rule },
+    metadataCell: { width: '50%', padding: 8, borderRightWidth: 0.5, borderBottomWidth: 0.5, borderColor: colors.rule },
+    metadataLabel: { color: colors.muted, fontSize: 7, fontWeight: 700, textTransform: 'uppercase' },
+    metadataValue: { color: colors.ink, fontSize: 9, fontWeight: 700, marginTop: 3 },
+    metrics: { flexDirection: 'row', marginTop: 10, backgroundColor: colors.accent },
+    metric: { flexGrow: 1, flexBasis: 0, minHeight: 56, padding: 10, borderRightWidth: 0.5, borderRightColor: '#087F5B' },
+    metricLabel: { color: colors.primary, fontSize: 7, fontWeight: 700, textTransform: 'uppercase' },
+    metricValue: { color: colors.ink, fontSize: 14, fontWeight: 700, marginTop: 4 },
+    note: { marginTop: 10, padding: 10, borderLeftWidth: 3, borderLeftColor: colors.accent, backgroundColor: colors.surface, color: colors.muted, fontSize: 8.5 },
+    table: { marginTop: 8, borderLeftWidth: 0.5, borderTopWidth: 0.5, borderColor: colors.rule },
+    tableRow: { flexDirection: 'row' },
+    tableHeader: { backgroundColor: colors.primary },
+    alternateRow: { backgroundColor: colors.surface },
+    tableCell: { flexGrow: 1, flexBasis: 0, padding: 7, borderRightWidth: 0.5, borderBottomWidth: 0.5, borderColor: colors.rule },
+    tableHeaderText: { color: colors.white, fontSize: 8, fontWeight: 700 },
+    tableBodyText: { color: colors.ink, fontSize: 8.5 },
+    numeric: { textAlign: 'right', fontWeight: 700 },
+    total: { marginTop: 10, padding: 12, borderLeftWidth: 4, borderLeftColor: colors.accent, backgroundColor: colors.primary },
+    totalLabel: { color: '#A7F3D0', fontSize: 7, fontWeight: 700, textTransform: 'uppercase' },
+    totalValue: { color: colors.white, fontSize: 15, fontWeight: 700, marginTop: 3 },
+    totalSupporting: { color: '#D1FAE5', fontSize: 8, marginTop: 3 },
+    agendaLabel: { color: colors.muted, fontSize: 7, fontWeight: 700, marginTop: 11, textTransform: 'uppercase' },
+    agendaItem: { flexDirection: 'row', padding: 8, marginTop: 4, backgroundColor: colors.surface },
+    agendaNumber: { width: 24, color: '#087F5B', fontWeight: 700 },
+    signature: { marginTop: 25, width: '55%', borderTopWidth: 0.8, borderTopColor: colors.muted, paddingTop: 6 },
+    acceptance: { marginTop: 18, padding: 12, borderWidth: 0.5, borderColor: colors.rule },
+    acceptanceHeading: { color: colors.primary, fontSize: 8, fontWeight: 700, textTransform: 'uppercase' },
+    acceptanceLines: { flexDirection: 'row', gap: 16, marginTop: 24 },
+    acceptanceLine: { flexGrow: 1, flexBasis: 0, borderTopWidth: 0.5, borderTopColor: colors.muted, paddingTop: 5, color: colors.muted, fontSize: 7.5 },
+    footer: { position: 'absolute', left: 42, right: 42, bottom: 20, paddingTop: 7, borderTopWidth: 0.5, borderTopColor: colors.rule, flexDirection: 'row', justifyContent: 'space-between', color: colors.muted, fontSize: 7.5 },
 });
 
-function PdfSection({ section }: { section: DocumentSection }) {
-    if (section.kind === 'heading') return <Text style={section.level === 1 ? styles.h1 : styles.h2}>{section.text}</Text>;
-    if (section.kind === 'paragraph') return <Text style={styles.paragraph}>{section.text}</Text>;
-    if (section.kind === 'note') return <Text style={styles.note}>{section.text}</Text>;
-    if (section.kind === 'keyValues') {
-        return <View>{section.rows.map(([label, value]) => <View key={`${label}-${value}`} style={styles.kvRow} wrap={false}><Text style={styles.kvLabel}>{label}</Text><Text style={styles.kvValue}>{value}</Text></View>)}</View>;
-    }
-    if (section.kind === 'table') {
-        return <View style={styles.table}>
-            <View style={[styles.tableRow, styles.tableHeader]} fixed>{section.headers.map((header) => <Text key={header} style={styles.tableCell}>{header}</Text>)}</View>
-            {section.rows.map((row, rowIndex) => <View key={rowIndex} style={styles.tableRow} wrap={false}>{row.map((cell, cellIndex) => <Text key={cellIndex} style={styles.tableCell}>{cell}</Text>)}</View>)}
-        </View>;
-    }
-    return <View style={styles.signature} wrap={false}><Text>{section.name}</Text><Text>{section.title}</Text></View>;
+function PdfMetadata({ rows }: { rows: Array<[string, string]> }) {
+    return <View style={styles.metadata}>{rows.map(([label, value]) => <View key={`${label}-${value}`} style={styles.metadataCell} wrap={false}><Text style={styles.metadataLabel}>{label}</Text><Text style={styles.metadataValue}>{value || 'Not specified'}</Text></View>)}</View>;
 }
 
-function ProposalPdf({ type, data }: { type: DocumentType; data: ProposalDocumentData }) {
-    const sections = buildDocumentSections(type, data);
-    return (
-        <Document title={`${type} ${data.reference}`} author="Sofia Technology" subject={data.location.municipalityDistrict}>
-            <Page size="A4" style={styles.page} wrap>
-                <Text style={styles.brand}>Sofia Technology | LGU Digital Health Partnership</Text>
-                {sections.map((section, index) => <PdfSection key={`${section.kind}-${index}`} section={section} />)}
-                <View style={styles.footer} fixed>
-                    <Text>{data.reference}</Text>
-                    <Text render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`} />
-                </View>
-            </Page>
-        </Document>
-    );
+function PdfSection({ section }: { section: DocumentSection }) {
+    if (section.kind === 'heading') return <View style={styles.h2Row} minPresenceAhead={44}><View style={styles.h2Marker} /><Text style={styles.h2}>{section.text}</Text></View>;
+    if (section.kind === 'paragraph') return <Text style={styles.paragraph}>{section.text}</Text>;
+    if (section.kind === 'metadata' || section.kind === 'keyValues') return <PdfMetadata rows={section.rows} />;
+    if (section.kind === 'metrics') return <View style={styles.metrics} wrap={false}>{section.items.map((item) => <View key={item.label} style={styles.metric}><Text style={styles.metricLabel}>{item.label}</Text><Text style={styles.metricValue}>{item.value}</Text></View>)}</View>;
+    if (section.kind === 'note') return <Text style={styles.note} wrap={false}>{section.text}</Text>;
+    if (section.kind === 'table') return <View style={styles.table}><View style={[styles.tableRow, styles.tableHeader]} fixed>{section.headers.map((header, index) => <View key={header} style={styles.tableCell}><Text style={[styles.tableHeaderText, index > 0 ? styles.numeric : {}]}>{header}</Text></View>)}</View>{section.rows.map((row, rowIndex) => <View key={rowIndex} style={[styles.tableRow, rowIndex % 2 ? styles.alternateRow : {}]} wrap={false}>{row.map((cell, cellIndex) => <View key={cellIndex} style={styles.tableCell}><Text style={[styles.tableBodyText, cellIndex > 0 ? styles.numeric : {}]}>{cell}</Text></View>)}</View>)}</View>;
+    if (section.kind === 'total') return <View style={styles.total} wrap={false}><Text style={styles.totalLabel}>{section.label}</Text><Text style={styles.totalValue}>{section.value}</Text>{section.supportingText && <Text style={styles.totalSupporting}>{section.supportingText}</Text>}</View>;
+    if (section.kind === 'agenda') return <View wrap={false}><Text style={styles.agendaLabel}>Proposed agenda</Text>{section.items.map((item, index) => <View key={item} style={styles.agendaItem}><Text style={styles.agendaNumber}>{String(index + 1).padStart(2, '0')}</Text><Text>{item}</Text></View>)}</View>;
+    if (section.kind === 'acceptance') return <View style={styles.acceptance} wrap={false}><Text style={styles.acceptanceHeading}>{section.heading}</Text><View style={styles.acceptanceLines}>{section.lines.map((line) => <Text key={line} style={styles.acceptanceLine}>{line}</Text>)}</View></View>;
+    return <View style={styles.signature} wrap={false}><Text>{section.name}</Text><Text style={{ color: colors.muted }}>{section.title}</Text></View>;
+}
+
+export function ProposalPdf({ type, data }: { type: DocumentType; data: ProposalDocumentData }) {
+    const presentation = DOCUMENT_PRESENTATION[type];
+    const [title, ...sections] = buildDocumentSections(type, data);
+    return <Document title={`${type} ${data.reference}`} author="Sofia Technology" subject={data.location.municipalityDistrict}><Page size="A4" style={styles.page} wrap><View style={styles.brandBand} wrap={false}><View style={styles.brandRow}><View><Text style={styles.brandName}>SOFIA TECHNOLOGY</Text><Text style={styles.kicker}>{presentation.kicker}</Text></View><Text style={styles.headerMeta}>{data.reference}{'\n'}{data.generatedDate}</Text></View><Text style={styles.h1}>{title.kind === 'heading' ? title.text : presentation.kicker}</Text><Text style={styles.location}>{data.location.municipalityDistrict}, {data.location.provinceCity}</Text></View>{sections.map((section, index) => <PdfSection key={`${section.kind}-${index}`} section={section} />)}<View style={styles.footer} fixed><Text>{data.reference}</Text><Text>{presentation.footerLabel}</Text><Text render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`} /></View></Page></Document>;
 }
 
 export async function renderDocumentPdf(type: DocumentType, data: ProposalDocumentData): Promise<Blob> {
