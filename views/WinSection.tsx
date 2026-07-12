@@ -281,7 +281,7 @@ const WinSection: React.FC<WinSectionProps> = ({ onNavigate }) => {
                                         </p>
                                         <div className="flex items-center gap-4 text-slate-500 text-[10px] font-bold">
                                             <span className="flex items-center gap-1 hover:text-red-400 transition-colors cursor-pointer group/action">
-                                                <i className="ph ph-heart-fill group-hover/action:scale-125 transition-transform"></i> {comment.likes}
+                                                <i className="ph ph-heart group-hover/action:scale-125 transition-transform"></i> {comment.likes}
                                             </span>
                                             <span className="flex items-center gap-1 hover:text-blue-400 transition-colors cursor-pointer group/action">
                                                 <i className="ph ph-chat-circle group-hover/action:scale-125 transition-transform"></i> Reply
@@ -314,7 +314,7 @@ const WinSection: React.FC<WinSectionProps> = ({ onNavigate }) => {
                         onClick={() => onNavigate('proposal')}
                         className="bg-white text-slate-900 hover:bg-emerald-50 text-lg font-bold py-4 px-10 rounded-xl transition-all duration-300 transform hover:scale-105 shadow-xl inline-flex items-center gap-2"
                     >
-                        Build Your Proposal <i className="ph-calculator text-emerald-600"></i>
+                        Build Your Proposal <i className="ph ph-calculator text-emerald-600"></i>
                     </button>
                     <p className="mt-6 text-slate-500 text-sm">
                         Sofia Technology • mWell • KonsultaMD • PLDT/Smart

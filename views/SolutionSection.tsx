@@ -34,7 +34,7 @@ const SolutionSection: React.FC = () => {
                         <div className="absolute inset-0 bg-gradient-to-b from-emerald-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                         <div className="relative z-10 flex flex-col h-full">
                             <div className="w-14 h-14 rounded-2xl bg-emerald-500/20 flex items-center justify-center mb-6 text-emerald-400">
-                                <i className="ph-app-window text-3xl"></i>
+                                <i className="ph ph-app-window text-3xl"></i>
                             </div>
                             <h3 className="text-2xl font-bold text-white mb-2">The Ecosystem</h3>
                             <p className="text-sm text-emerald-400 font-bold uppercase tracking-wider mb-4">Software & Telehealth</p>
@@ -58,7 +58,7 @@ const SolutionSection: React.FC = () => {
                         <div className="absolute inset-0 bg-gradient-to-b from-orange-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                         <div className="relative z-10 flex flex-col h-full">
                             <div className="w-14 h-14 rounded-2xl bg-orange-500/20 flex items-center justify-center mb-6 text-orange-400">
-                                <i className="ph-wifi-high text-3xl"></i>
+                                <i className="ph ph-wifi-high text-3xl"></i>
                             </div>
                             <h3 className="text-2xl font-bold text-white mb-2">The Lifeline</h3>
                             <p className="text-sm text-orange-400 font-bold uppercase tracking-wider mb-4">Universal Connectivity</p>
@@ -82,7 +82,7 @@ const SolutionSection: React.FC = () => {
                         <div className="absolute inset-0 bg-gradient-to-b from-sky-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                         <div className="relative z-10 flex flex-col h-full">
                             <div className="w-14 h-14 rounded-2xl bg-sky-500/20 flex items-center justify-center mb-6 text-sky-400">
-                                <i className="ph-handshake text-3xl"></i>
+                                <i className="ph ph-handshake text-3xl"></i>
                             </div>
                             <h3 className="text-2xl font-bold text-white mb-2">The Execution</h3>
                             <p className="text-sm text-sky-400 font-bold uppercase tracking-wider mb-4">End-to-End Implementation</p>
@@ -118,7 +118,7 @@ const SolutionSection: React.FC = () => {
                             <div className="space-y-6">
                                 <div className="flex items-center gap-6 bg-slate-900/50 p-6 rounded-2xl border border-emerald-500/30">
                                     <div className="w-12 h-12 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-400 shrink-0">
-                                        <i className="ph-plugs text-2xl"></i>
+                                        <i className="ph ph-plugs text-2xl"></i>
                                     </div>
                                     <div>
                                         <p className="font-bold text-white text-lg">Platform + Connectivity</p>
@@ -127,7 +127,7 @@ const SolutionSection: React.FC = () => {
                                 </div>
                                 <div className="flex items-center gap-6 bg-slate-900/50 p-6 rounded-2xl border border-sky-500/30">
                                     <div className="w-12 h-12 rounded-full bg-sky-500/20 flex items-center justify-center text-sky-400 shrink-0">
-                                        <i className="ph-users-three text-2xl"></i>
+                                        <i className="ph ph-users-three text-2xl"></i>
                                     </div>
                                     <div>
                                         <p className="font-bold text-white text-lg">Platform + Execution</p>
@@ -136,7 +136,7 @@ const SolutionSection: React.FC = () => {
                                 </div>
                                 <div className="flex items-center gap-6 bg-slate-900/50 p-6 rounded-2xl border border-orange-500/30">
                                     <div className="w-12 h-12 rounded-full bg-orange-500/20 flex items-center justify-center text-orange-400 shrink-0">
-                                        <i className="ph-lightning text-2xl"></i>
+                                        <i className="ph ph-lightning text-2xl"></i>
                                     </div>
                                     <div>
                                         <p className="font-bold text-white text-lg">Connectivity + Execution</p>
@@ -171,7 +171,7 @@ const SolutionSection: React.FC = () => {
 
                         <div className="glass p-8 rounded-2xl shadow-xl border border-slate-700/50 h-full flex flex-col">
                             <h4 className="text-xl font-bold text-slate-200 mb-6 flex items-center gap-2">
-                                <i className="ph-images text-emerald-400"></i> Deployment Gallery
+                                <i className="ph ph-images text-emerald-400"></i> Deployment Gallery
                             </h4>
                             <div className="grid grid-cols-2 gap-4 flex-grow content-start">
                                 {[
@@ -187,7 +187,7 @@ const SolutionSection: React.FC = () => {
                                             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110 group-hover:brightness-110"
                                         />
                                         <div className="absolute inset-0 bg-emerald-900/0 group-hover:bg-emerald-900/30 transition-colors duration-300 flex items-center justify-center">
-                                            <i className="ph-magnifying-glass-plus text-white opacity-0 group-hover:opacity-100 text-3xl transition-opacity duration-300 drop-shadow-xl transform translate-y-4 group-hover:translate-y-0"></i>
+                                            <i className="ph ph-magnifying-glass-plus text-white opacity-0 group-hover:opacity-100 text-3xl transition-opacity duration-300 drop-shadow-xl transform translate-y-4 group-hover:translate-y-0"></i>
                                         </div>
                                     </div>
                                 ))}
@@ -200,7 +200,7 @@ const SolutionSection: React.FC = () => {
                 <div className="mt-24">
                     <div className="flex items-center justify-center mb-10">
                         <h4 className="text-2xl font-bold text-white uppercase tracking-widest flex items-center gap-3">
-                            <i className="ph-newspaper text-emerald-400"></i> Making Headlines
+                            <i className="ph ph-newspaper text-emerald-400"></i> Making Headlines
                         </h4>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -213,7 +213,7 @@ const SolutionSection: React.FC = () => {
                         >
                             <div className="flex items-center justify-between mb-4">
                                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider bg-slate-800 px-2 py-1 rounded">Inquirer.net</span>
-                                <i className="ph-arrow-up-right text-emerald-400 opacity-50 group-hover:opacity-100 transition-opacity"></i>
+                                <i className="ph ph-arrow-up-right text-emerald-400 opacity-50 group-hover:opacity-100 transition-opacity"></i>
                             </div>
                             <h5 className="text-lg font-bold text-white group-hover:text-emerald-400 transition-colors leading-snug mb-3">
                                 Makati's free online medical consultation kicks off
@@ -232,7 +232,7 @@ const SolutionSection: React.FC = () => {
                         >
                             <div className="flex items-center justify-between mb-4">
                                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider bg-slate-800 px-2 py-1 rounded">Makati.gov.ph</span>
-                                <i className="ph-arrow-up-right text-emerald-400 opacity-50 group-hover:opacity-100 transition-opacity"></i>
+                                <i className="ph ph-arrow-up-right text-emerald-400 opacity-50 group-hover:opacity-100 transition-opacity"></i>
                             </div>
                             <h5 className="text-lg font-bold text-white group-hover:text-emerald-400 transition-colors leading-snug mb-3">
                                 Makati City Official News
@@ -251,7 +251,7 @@ const SolutionSection: React.FC = () => {
                         >
                             <div className="flex items-center justify-between mb-4">
                                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider bg-slate-800 px-2 py-1 rounded">Manila Bulletin</span>
-                                <i className="ph-arrow-up-right text-emerald-400 opacity-50 group-hover:opacity-100 transition-opacity"></i>
+                                <i className="ph ph-arrow-up-right text-emerald-400 opacity-50 group-hover:opacity-100 transition-opacity"></i>
                             </div>
                             <h5 className="text-lg font-bold text-white group-hover:text-emerald-400 transition-colors leading-snug mb-3">
                                 mWell & DICT Partner for National Integration
@@ -271,7 +271,7 @@ const SolutionSection: React.FC = () => {
                     {/* Header Card */}
                     <div className="bg-emerald-950/40 p-6 rounded-2xl border border-emerald-500/20 flex flex-col sm:flex-row gap-6 items-center sm:items-start text-center sm:text-left">
                         <div className="w-20 h-20 rounded-full bg-emerald-500/10 flex items-center justify-center text-emerald-400 shrink-0 border border-emerald-500/20 shadow-[0_0_15px_rgba(16,185,129,0.2)]">
-                            <i className="ph-squares-four text-4xl"></i>
+                            <i className="ph ph-squares-four text-4xl"></i>
                         </div>
                         <div>
                             <h4 className="font-bold text-white text-xl mb-2">The Super-App Approach</h4>
@@ -286,7 +286,7 @@ const SolutionSection: React.FC = () => {
                         {/* Clinical Care - UPDATED ICON */}
                         <div className="bg-slate-900/80 p-5 rounded-2xl border border-slate-800 hover:border-emerald-500/30 transition-colors">
                             <div className="flex items-center gap-3 mb-3">
-                                <i className="ph-video-camera text-emerald-400 text-2xl"></i>
+                                <i className="ph ph-video-camera text-emerald-400 text-2xl"></i>
                                 <h5 className="text-white font-bold text-base">Clinical Care</h5>
                             </div>
                             <p className="text-xs text-slate-400 leading-relaxed">
@@ -297,7 +297,7 @@ const SolutionSection: React.FC = () => {
                         {/* Preventive Wellness - UPDATED ICON */}
                         <div className="bg-slate-900/80 p-5 rounded-2xl border border-slate-800 hover:border-emerald-500/30 transition-colors">
                             <div className="flex items-center gap-3 mb-3">
-                                <i className="ph-heart text-emerald-400 text-2xl"></i>
+                                <i className="ph ph-heart text-emerald-400 text-2xl"></i>
                                 <h5 className="text-white font-bold text-base">Preventive Wellness</h5>
                             </div>
                             <p className="text-xs text-slate-400 leading-relaxed">
@@ -308,7 +308,7 @@ const SolutionSection: React.FC = () => {
                         {/* Integrated Records - UPDATED ICON */}
                         <div className="bg-slate-900/80 p-5 rounded-2xl border border-slate-800 hover:border-emerald-500/30 transition-colors">
                             <div className="flex items-center gap-3 mb-3">
-                                <i className="ph-file-text text-emerald-400 text-2xl"></i>
+                                <i className="ph ph-file-text text-emerald-400 text-2xl"></i>
                                 <h5 className="text-white font-bold text-base">Integrated Records</h5>
                             </div>
                             <p className="text-xs text-slate-400 leading-relaxed">
@@ -319,7 +319,7 @@ const SolutionSection: React.FC = () => {
                         {/* Marketplace - UPDATED ICON */}
                         <div className="bg-slate-900/80 p-5 rounded-2xl border border-slate-800 hover:border-emerald-500/30 transition-colors">
                             <div className="flex items-center gap-3 mb-3">
-                                <i className="ph-shopping-cart text-emerald-400 text-2xl"></i>
+                                <i className="ph ph-shopping-cart text-emerald-400 text-2xl"></i>
                                 <h5 className="text-white font-bold text-base">Marketplace</h5>
                             </div>
                             <p className="text-xs text-slate-400 leading-relaxed">
@@ -336,7 +336,7 @@ const SolutionSection: React.FC = () => {
                     {/* Header Card - UPDATED ICON */}
                     <div className="bg-orange-950/40 p-6 rounded-2xl border border-orange-500/20 flex flex-col sm:flex-row gap-6 items-center sm:items-start text-center sm:text-left">
                         <div className="w-20 h-20 rounded-full bg-orange-500/10 flex items-center justify-center text-orange-400 shrink-0 border border-orange-500/20 shadow-[0_0_15px_rgba(249,115,22,0.2)]">
-                            <i className="ph-wifi-slash text-4xl"></i>
+                            <i className="ph ph-wifi-slash text-4xl"></i>
                         </div>
                         <div>
                             <h4 className="font-bold text-white text-xl mb-2">No Signal? No Problem.</h4>
@@ -351,19 +351,19 @@ const SolutionSection: React.FC = () => {
                         {/* GIDA Solution */}
                         <div className="bg-slate-900/80 p-5 rounded-2xl border border-slate-800 hover:border-orange-500/30 transition-colors relative overflow-hidden">
                             <div className="flex items-center gap-3 mb-3 relative z-10">
-                                <i className="ph-broadcast text-orange-400 text-2xl"></i>
+                                <i className="ph ph-broadcast text-orange-400 text-2xl"></i>
                                 <h5 className="text-white font-bold text-base">GIDA Solution</h5>
                             </div>
                             <p className="text-xs text-slate-400 leading-relaxed relative z-10">
                                 Deployment of <span className="text-white font-semibold">Starlink Satellite Kits</span> for remote barangays, bypassing terrestrial dead zones completely.
                             </p>
-                            <div className="absolute right-0 bottom-0 p-2 opacity-5"><i className="ph-planet text-6xl text-orange-400"></i></div>
+                            <div className="absolute right-0 bottom-0 p-2 opacity-5"><i className="ph ph-planet text-6xl text-orange-400"></i></div>
                         </div>
 
                         {/* Town Centers */}
                         <div className="bg-slate-900/80 p-5 rounded-2xl border border-slate-800 hover:border-orange-500/30 transition-colors">
                             <div className="flex items-center gap-3 mb-3">
-                                <i className="ph-buildings text-orange-400 text-2xl"></i>
+                                <i className="ph ph-buildings text-orange-400 text-2xl"></i>
                                 <h5 className="text-white font-bold text-base">Town Centers</h5>
                             </div>
                             <p className="text-xs text-slate-400 leading-relaxed">
@@ -374,7 +374,7 @@ const SolutionSection: React.FC = () => {
                         {/* Field Mobility */}
                         <div className="bg-slate-900/80 p-5 rounded-2xl border border-slate-800 hover:border-orange-500/30 transition-colors">
                             <div className="flex items-center gap-3 mb-3">
-                                <i className="ph-device-mobile text-orange-400 text-2xl"></i>
+                                <i className="ph ph-device-mobile text-orange-400 text-2xl"></i>
                                 <h5 className="text-white font-bold text-base">Field Mobility</h5>
                             </div>
                             <p className="text-xs text-slate-400 leading-relaxed">
@@ -385,7 +385,7 @@ const SolutionSection: React.FC = () => {
                         {/* Prioritized Traffic */}
                         <div className="bg-slate-900/80 p-5 rounded-2xl border border-slate-800 hover:border-orange-500/30 transition-colors">
                             <div className="flex items-center gap-3 mb-3">
-                                <i className="ph-shield-check text-orange-400 text-2xl"></i>
+                                <i className="ph ph-shield-check text-orange-400 text-2xl"></i>
                                 <h5 className="text-white font-bold text-base">Prioritized Traffic</h5>
                             </div>
                             <p className="text-xs text-slate-400 leading-relaxed">
@@ -402,7 +402,7 @@ const SolutionSection: React.FC = () => {
                     {/* Header Card */}
                     <div className="bg-sky-950/40 p-6 rounded-2xl border border-sky-500/20 flex flex-col sm:flex-row gap-6 items-center sm:items-start text-center sm:text-left">
                         <div className="w-20 h-20 rounded-full bg-sky-500/10 flex items-center justify-center text-sky-400 shrink-0 border border-sky-500/20 shadow-[0_0_15px_rgba(14,165,233,0.2)]">
-                            <i className="ph-handshake text-4xl"></i>
+                            <i className="ph ph-handshake text-4xl"></i>
                         </div>
                         <div>
                             <h4 className="font-bold text-white text-xl mb-2">Boots on the Ground</h4>
@@ -417,7 +417,7 @@ const SolutionSection: React.FC = () => {
                         {/* Training Academy */}
                         <div className="bg-slate-900/80 p-5 rounded-2xl border border-slate-800 hover:border-sky-500/30 transition-colors">
                             <div className="flex items-center gap-3 mb-3">
-                                <i className="ph-student text-sky-400 text-2xl"></i>
+                                <i className="ph ph-student text-sky-400 text-2xl"></i>
                                 <h5 className="text-white font-bold text-base">Training Academy</h5>
                             </div>
                             <p className="text-xs text-slate-400 leading-relaxed">
@@ -428,7 +428,7 @@ const SolutionSection: React.FC = () => {
                         {/* Deployment Logistics */}
                         <div className="bg-slate-900/80 p-5 rounded-2xl border border-slate-800 hover:border-sky-500/30 transition-colors">
                             <div className="flex items-center gap-3 mb-3">
-                                <i className="ph-truck text-sky-400 text-2xl"></i>
+                                <i className="ph ph-truck text-sky-400 text-2xl"></i>
                                 <h5 className="text-white font-bold text-base">Deployment Logistics</h5>
                             </div>
                             <p className="text-xs text-slate-400 leading-relaxed">
@@ -439,7 +439,7 @@ const SolutionSection: React.FC = () => {
                         {/* Technical Support */}
                         <div className="bg-slate-900/80 p-5 rounded-2xl border border-slate-800 hover:border-sky-500/30 transition-colors">
                             <div className="flex items-center gap-3 mb-3">
-                                <i className="ph-headset text-sky-400 text-2xl"></i>
+                                <i className="ph ph-headset text-sky-400 text-2xl"></i>
                                 <h5 className="text-white font-bold text-base">Technical Support</h5>
                             </div>
                             <p className="text-xs text-slate-400 leading-relaxed">
@@ -450,7 +450,7 @@ const SolutionSection: React.FC = () => {
                         {/* Data Analytics */}
                         <div className="bg-slate-900/80 p-5 rounded-2xl border border-slate-800 hover:border-sky-500/30 transition-colors">
                             <div className="flex items-center gap-3 mb-3">
-                                <i className="ph-chart-line-up text-sky-400 text-2xl"></i>
+                                <i className="ph ph-chart-line-up text-sky-400 text-2xl"></i>
                                 <h5 className="text-white font-bold text-base">Data Analytics</h5>
                             </div>
                             <p className="text-xs text-slate-400 leading-relaxed">

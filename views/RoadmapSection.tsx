@@ -25,7 +25,7 @@ const RoadmapSection: React.FC = () => {
                         <TimelineItem
                             month="MONTH 1"
                             phase="Co-Planning & Mobilization"
-                            icon="ph-flag-check"
+                            icon="ph ph-flag-checkered"
                             color="sky"
                             items={[
                                 "Formal MOA Signing & JTWG Creation",
@@ -37,7 +37,7 @@ const RoadmapSection: React.FC = () => {
                         <TimelineItem
                             month="MONTHS 2-3"
                             phase="System Setup & Training"
-                            icon="ph-wrench"
+                            icon="ph ph-wrench"
                             color="cyan"
                             items={[
                                 "Hardware delivery, installation, and testing",
@@ -49,7 +49,7 @@ const RoadmapSection: React.FC = () => {
                         <TimelineItem
                             month="MONTHS 4-6"
                             phase="Phased Rollout & Go-Live"
-                            icon="ph-rocket-launch"
+                            icon="ph ph-rocket-launch"
                             color="teal"
                             items={[
                                 "Pilot launch in select barangays for feedback",
@@ -61,7 +61,7 @@ const RoadmapSection: React.FC = () => {
                         <TimelineItem
                             month="ONGOING"
                             phase="Operations & Evaluation"
-                            icon="ph-chart-line"
+                            icon="ph ph-chart-line"
                             color="emerald"
                             items={[
                                 "Continuous technical support & system maintenance",
@@ -134,7 +134,7 @@ const TimelineItem: React.FC<{
                             {items.map((item, i) => (
                                 <li key={i} className={`flex items-start gap-3 text-slate-400 text-sm ${position === 'left' ? 'md:flex-row-reverse md:text-right' : ''}`}>
                                     <div className={`mt-0.5 w-5 h-5 rounded-full bg-${color}-500/20 flex items-center justify-center shrink-0`}>
-                                        <i className={`ph-check text-xs text-${color}-400`}></i>
+                                        <i className={`ph ph-check text-xs text-${color}-400`}></i>
                                     </div>
                                     <span className="leading-relaxed">{item}</span>
                                 </li>

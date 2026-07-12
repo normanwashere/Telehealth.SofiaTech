@@ -262,7 +262,7 @@ const ProposalSection: React.FC = () => {
                         >
                             <div>
                                 <h3 className="font-bold text-white text-lg flex items-center gap-3">
-                                    <i className="ph-map-pin text-emerald-400"></i>
+                                    <i className="ph ph-map-pin text-emerald-400"></i>
                                     {selectedMunicipality ? `${selectedMunicipality}, ${selectedProvince}` : "Select Location"}
                                 </h3>
                                 <p className="text-xs text-slate-400 mt-1">
@@ -270,7 +270,7 @@ const ProposalSection: React.FC = () => {
                                 </p>
                             </div>
                             <div className={`w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center transition-transform duration-300 ${isSelectorOpen ? 'rotate-180' : ''}`}>
-                                <i className="ph-caret-down text-slate-400"></i>
+                                <i className="ph ph-caret-down text-slate-400"></i>
                             </div>
                         </button>
 
@@ -279,7 +279,7 @@ const ProposalSection: React.FC = () => {
                             <div className="p-6 md:p-8 pt-0 md:pt-6">
                                 {directory.status === 'loading' ? (
                                     <div className="flex justify-center items-center py-12">
-                                        <i className="ph-spinner animate-spin text-3xl text-emerald-400"></i>
+                                        <i className="ph ph-spinner animate-spin text-3xl text-emerald-400"></i>
                                         <span className="ml-3 text-slate-400 font-medium">Loading live locations...</span>
                                     </div>
                                 ) : directory.status === 'error' ? (
@@ -306,7 +306,7 @@ const ProposalSection: React.FC = () => {
                                                     <option value="">Select Region</option>
                                                     {directory.regions.map(r => <option key={r} value={r}>{r}</option>)}
                                                 </select>
-                                                <i className="ph-caret-down absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"></i>
+                                                <i className="ph ph-caret-down absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"></i>
                                             </div>
                                         </div>
                                         <div className="space-y-2">
@@ -326,7 +326,7 @@ const ProposalSection: React.FC = () => {
                                                     <option value="">Select Province</option>
                                                     {provinces.map(p => <option key={p} value={p}>{p}</option>)}
                                                 </select>
-                                                <i className="ph-caret-down absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"></i>
+                                                <i className="ph ph-caret-down absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"></i>
                                             </div>
                                         </div>
                                         <div className="space-y-2">
@@ -344,7 +344,7 @@ const ProposalSection: React.FC = () => {
                                                         <option key={location.locationId} value={location.locationId}>{location.municipalityDistrict}</option>
                                                     ))}
                                                 </select>
-                                                <i className="ph-caret-down absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"></i>
+                                                <i className="ph ph-caret-down absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"></i>
                                             </div>
                                         </div>
                                     </div>
@@ -363,7 +363,7 @@ const ProposalSection: React.FC = () => {
                     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                         <div className="glass p-6 rounded-3xl border border-slate-700/50 flex flex-col min-h-[300px] md:min-h-[450px] relative overflow-hidden group">
                             <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
-                                <i className="ph-chart-bar text-9xl text-white"></i>
+                                <i className="ph ph-chart-bar text-9xl text-white"></i>
                             </div>
                             <div className="flex justify-between items-center mb-8 relative z-10">
                                 <div>
@@ -395,7 +395,7 @@ const ProposalSection: React.FC = () => {
 
                         <div className="glass p-6 rounded-3xl border border-slate-700/50 flex flex-col min-h-[300px] md:min-h-[450px] relative overflow-hidden group">
                             <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
-                                <i className="ph-chart-pie-slice text-9xl text-white"></i>
+                                <i className="ph ph-chart-pie-slice text-9xl text-white"></i>
                             </div>
                             <div className="mb-8 relative z-10">
                                 <h3 className="font-bold text-white text-lg">Generational Mix</h3>
@@ -430,7 +430,7 @@ const ProposalSection: React.FC = () => {
 
                         <div className="glass p-6 rounded-3xl border border-slate-700/50 flex flex-col min-h-[300px] md:min-h-[450px] relative overflow-hidden group md:col-span-2 xl:col-span-1">
                             <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
-                                <i className="ph-gender-intersex text-9xl text-white"></i>
+                                <i className="ph ph-gender-intersex text-9xl text-white"></i>
                             </div>
                             <div className="mb-8 relative z-10">
                                 <h3 className="font-bold text-white text-lg">Gender Ratio</h3>
@@ -507,7 +507,7 @@ const ProposalSection: React.FC = () => {
                         {/* LEFT: INCLUSIONS - REDESIGNED */}
                         <div className="min-w-[90vw] md:min-w-0 snap-center glass rounded-3xl p-8 border border-emerald-500/30 relative overflow-hidden flex flex-col">
                             <h3 className="text-2xl font-bold text-white mb-8 flex items-center gap-3">
-                                <i className="ph-package text-emerald-400"></i> The {planType === 'family' ? 'Family' : ''} Bundle Inclusions
+                                <i className="ph ph-package text-emerald-400"></i> The {planType === 'family' ? 'Family' : ''} Bundle Inclusions
                             </h3>
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 flex-grow">
@@ -528,7 +528,7 @@ const ProposalSection: React.FC = () => {
 
                                     <div className="relative z-10 flex flex-col h-full justify-between p-6">
                                         <div className="w-10 h-10 rounded-xl bg-emerald-500/90 text-white flex items-center justify-center shadow-lg backdrop-blur-sm self-start">
-                                            <i className="ph-video-camera text-xl"></i>
+                                            <i className="ph ph-video-camera text-xl"></i>
                                         </div>
                                         <div>
                                             <p className="font-bold text-white text-lg mb-0.5 leading-tight">
@@ -555,7 +555,7 @@ const ProposalSection: React.FC = () => {
 
                                     <div className="relative z-10 flex flex-col h-full justify-between p-6">
                                         <div className="w-10 h-10 rounded-xl bg-emerald-500/90 text-white flex items-center justify-center shadow-lg backdrop-blur-sm self-start">
-                                            <i className="ph-phone-call text-xl"></i>
+                                            <i className="ph ph-phone-call text-xl"></i>
                                         </div>
                                         <div>
                                             <p className="font-bold text-white text-lg mb-0.5 leading-tight">Unli Voice Calls</p>
@@ -578,7 +578,7 @@ const ProposalSection: React.FC = () => {
 
                                     <div className="relative z-10 flex flex-col h-full justify-between p-6">
                                         <div className="w-10 h-10 rounded-xl bg-emerald-500/90 text-white flex items-center justify-center shadow-lg backdrop-blur-sm self-start">
-                                            <i className="ph-file-cloud text-xl"></i>
+                                            <i className="ph ph-file-cloud text-xl"></i>
                                         </div>
                                         <div>
                                             <p className="font-bold text-white text-lg mb-0.5 leading-tight">Integrated EMR</p>
@@ -601,7 +601,7 @@ const ProposalSection: React.FC = () => {
 
                                     <div className="relative z-10 flex flex-col h-full justify-between p-6">
                                         <div className="w-10 h-10 rounded-xl bg-sky-500/90 text-white flex items-center justify-center shadow-lg backdrop-blur-sm self-start">
-                                            <i className="ph-hard-drives text-xl"></i>
+                                            <i className="ph ph-hard-drives text-xl"></i>
                                         </div>
                                         <div>
                                             <p className="font-bold text-white text-lg mb-0.5 leading-tight">Hardware & Net</p>
@@ -619,13 +619,13 @@ const ProposalSection: React.FC = () => {
 
                             <div className="mb-8">
                                 <h3 className="text-2xl font-bold text-white flex items-center gap-3 mb-6">
-                                    <i className="ph-scales text-sky-400"></i> Value Analysis
+                                    <i className="ph ph-scales text-sky-400"></i> Value Analysis
                                 </h3>
 
                                 <div className="flex gap-4 mb-6 cursor-pointer hover:opacity-90 transition-opacity" onClick={() => setActiveDetailModal('value')}>
                                     <div className="flex-1 bg-slate-950 p-4 rounded-2xl border border-slate-800 relative overflow-hidden group">
                                         <div className="absolute right-0 top-0 p-3 opacity-10 group-hover:opacity-20 transition-opacity">
-                                            <i className="ph-sun text-4xl text-white"></i>
+                                            <i className="ph ph-sun text-4xl text-white"></i>
                                         </div>
                                         <span className="text-xs text-slate-500 uppercase font-bold tracking-widest block mb-1">
                                             Daily Cost {planType === 'family' && <span className="text-emerald-500 opacity-70">(Per Person)</span>}
@@ -636,7 +636,7 @@ const ProposalSection: React.FC = () => {
                                     </div>
                                     <div className="flex-1 bg-slate-950 p-4 rounded-2xl border border-slate-800 relative overflow-hidden group">
                                         <div className="absolute right-0 top-0 p-3 opacity-10 group-hover:opacity-20 transition-opacity">
-                                            <i className="ph-calendar text-4xl text-emerald-400"></i>
+                                            <i className="ph ph-calendar text-4xl text-emerald-400"></i>
                                         </div>
                                         <span className="text-xs text-emerald-500/80 uppercase font-bold tracking-widest block mb-1">
                                             Monthly Cost {planType === 'family' && <span className="text-emerald-400 opacity-70">(Per Person)</span>}
@@ -650,7 +650,7 @@ const ProposalSection: React.FC = () => {
                                 <div className="p-5 rounded-2xl bg-slate-800/50 border border-slate-700 relative overflow-hidden">
                                     <div className="flex items-center gap-4 relative z-10">
                                         <div className="w-12 h-12 rounded-full bg-sky-500/20 flex items-center justify-center text-sky-400 shrink-0 shadow-lg border border-sky-500/30">
-                                            <i className="ph-bus text-2xl"></i>
+                                            <i className="ph ph-bus text-2xl"></i>
                                         </div>
                                         <div>
                                             <p className="text-sm font-bold text-white mb-1">Less than a Bus Fare</p>
@@ -704,7 +704,7 @@ const ProposalSection: React.FC = () => {
 
                         <div className="flex items-center gap-4 mb-10 relative z-10">
                             <div className="w-14 h-14 rounded-2xl bg-emerald-500 text-slate-900 flex items-center justify-center shadow-lg shadow-emerald-500/20">
-                                <i className="ph-calculator text-3xl font-bold"></i>
+                                <i className="ph ph-calculator text-3xl font-bold"></i>
                             </div>
                             <div>
                                 <h3 className="text-2xl font-black text-white">Project Calculator</h3>
@@ -746,7 +746,7 @@ const ProposalSection: React.FC = () => {
                                         />
                                     </div>
                                     <div className="mt-4 p-4 rounded-xl bg-slate-900/50 border border-slate-700/50 flex items-center gap-3">
-                                        <i className="ph-info text-emerald-400"></i>
+                                        <i className="ph ph-info text-emerald-400"></i>
                                         <p className="text-xs text-slate-400">
                                             Includes <span className="text-white font-bold">{includedHardwareSets}</span> sets of hardware
                                             (1 per 900 {planType === 'individual' ? 'beneficiaries' : 'households'}).
@@ -817,7 +817,7 @@ const ProposalSection: React.FC = () => {
                                 </div>
                                 <div className={`bg-gradient-to-br from-amber-500/20 to-orange-600/20 p-6 rounded-2xl border border-amber-500/30 text-center relative overflow-hidden flex flex-col justify-center shadow-lg group ${isCustomQuote ? 'opacity-50' : ''}`}>
                                     <div className="absolute top-0 right-0 p-3 opacity-20 group-hover:opacity-40 transition-opacity transform group-hover:scale-110 duration-500">
-                                        <i className="ph-trend-up text-5xl text-amber-400"></i>
+                                        <i className="ph ph-trend-up text-5xl text-amber-400"></i>
                                     </div>
                                     <p className="text-[10px] text-amber-300 font-bold uppercase tracking-widest mb-3">Total Savings Generated</p>
                                     <p className={`text-2xl md:text-4xl font-black text-amber-400 tracking-tight drop-shadow-sm ${!isCustomQuote ? 'animate-pulse' : ''}`}>
@@ -854,15 +854,15 @@ const ProposalSection: React.FC = () => {
                         </div>
                         <ul className="space-y-3">
                             <li className="flex items-start gap-3 text-sm text-slate-400">
-                                <i className="ph-check text-emerald-500 mt-1"></i>
+                                <i className="ph ph-check text-emerald-500 mt-1"></i>
                                 <span><strong>On-Demand:</strong> Connect within minutes, no appointment needed.</span>
                             </li>
                             <li className="flex items-start gap-3 text-sm text-slate-400">
-                                <i className="ph-clock-countdown text-emerald-500 mt-1"></i>
+                                <i className="ph ph-clock-countdown text-emerald-500 mt-1"></i>
                                 <span><strong>15-Minute Guarantee:</strong> Patients are connected to a doctor within 15 minutes max.</span>
                             </li>
                             <li className="flex items-start gap-3 text-sm text-slate-400">
-                                <i className="ph-check text-emerald-500 mt-1"></i>
+                                <i className="ph ph-check text-emerald-500 mt-1"></i>
                                 <span><strong>Digital Prescriptions:</strong> e-Rx sent directly to the app/email.</span>
                             </li>
                         </ul>
@@ -880,7 +880,7 @@ const ProposalSection: React.FC = () => {
                         </div>
                         <div className="bg-slate-900 p-5 rounded-xl border border-slate-800 flex items-start gap-4">
                             <div className="bg-emerald-500/10 p-3 rounded-lg shrink-0">
-                                <i className="ph-person-simple-walk text-2xl text-emerald-400"></i>
+                                <i className="ph ph-person-simple-walk text-2xl text-emerald-400"></i>
                             </div>
                             <div>
                                 <h5 className="font-bold text-white text-sm mb-1">Senior Friendly</h5>
@@ -903,11 +903,11 @@ const ProposalSection: React.FC = () => {
                         </div>
                         <ul className="space-y-3">
                             <li className="flex items-start gap-3 text-sm text-slate-400">
-                                <i className="ph-database text-emerald-500 mt-1"></i>
+                                <i className="ph ph-database text-emerald-500 mt-1"></i>
                                 <span><strong>Data Provision:</strong> While we do not provide a built-in visualization dashboard, we provide full access to the raw data sets for LGU analysis.</span>
                             </li>
                             <li className="flex items-start gap-3 text-sm text-slate-400">
-                                <i className="ph-shield-check text-emerald-500 mt-1"></i>
+                                <i className="ph ph-shield-check text-emerald-500 mt-1"></i>
                                 <span><strong>Data Privacy:</strong> Fully compliant with the Data Privacy Act of 2012.</span>
                             </li>
                         </ul>
@@ -932,7 +932,7 @@ const ProposalSection: React.FC = () => {
                         <div className="space-y-4">
                             <div className="flex gap-4">
                                 <div className="w-12 h-12 bg-emerald-500/10 rounded-lg flex items-center justify-center shrink-0">
-                                    <i className="ph-tablet text-2xl text-emerald-400"></i>
+                                    <i className="ph ph-device-tablet text-2xl text-emerald-400"></i>
                                 </div>
                                 <div>
                                     <h5 className="font-bold text-white text-sm">Apple iPad</h5>
@@ -941,7 +941,7 @@ const ProposalSection: React.FC = () => {
                             </div>
                             <div className="flex gap-4">
                                 <div className="w-12 h-12 bg-emerald-500/10 rounded-lg flex items-center justify-center shrink-0">
-                                    <i className="ph-broadcast text-2xl text-emerald-400"></i>
+                                    <i className="ph ph-broadcast text-2xl text-emerald-400"></i>
                                 </div>
                                 <div>
                                     <h5 className="font-bold text-white text-sm">The Connectivity</h5>

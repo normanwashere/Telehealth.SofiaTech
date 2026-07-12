@@ -36,6 +36,6 @@ describe('pitch journey routing', () => {
         fireEvent.click(await screen.findByRole('button', { name: 'Build Your Proposal' }));
 
         await waitFor(() => expect(window.location.pathname).toBe('/proposal'));
-        expect(screen.getByRole('heading', { name: 'Proposal page' })).toBeInTheDocument();
+        expect(await screen.findByRole('heading', { name: 'Proposal page' })).toBeInTheDocument();
     });
 });

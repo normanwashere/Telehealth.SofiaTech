@@ -12,7 +12,7 @@ A React and Vite proposal application for exploring live Philippine location dat
 
 ## Local Setup
 
-**Prerequisite:** Node.js 20 or newer
+**Prerequisite:** Node.js 20.19 or newer
 
 1. Install dependencies:
 

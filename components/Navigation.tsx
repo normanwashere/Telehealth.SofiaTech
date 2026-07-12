@@ -3,13 +3,13 @@ import { Link, useLocation } from 'react-router-dom';
 import { SectionId } from '../types';
 
 const navItems: { id: string; label: string; icon: string; path: string }[] = [
-    { id: 'vision', label: 'Vision', icon: 'ph-rocket-launch', path: '/' },
-    { id: 'gap', label: 'Gap', icon: 'ph-warning-circle', path: '/gap' },
-    { id: 'solution', label: 'Solution', icon: 'ph-lightbulb', path: '/solution' },
-    { id: 'win', label: 'Impact', icon: 'ph-trophy', path: '/impact' },
-    { id: 'proposal', label: 'Proposal', icon: 'ph-calculator', path: '/proposal' },
-    { id: 'justification', label: 'Funding', icon: 'ph-scales', path: '/funding' },
-    { id: 'roadmap', label: 'Roadmap', icon: 'ph-map-trifold', path: '/roadmap' },
+    { id: 'vision', label: 'Vision', icon: 'ph ph-rocket-launch', path: '/' },
+    { id: 'gap', label: 'Gap', icon: 'ph ph-warning-circle', path: '/gap' },
+    { id: 'solution', label: 'Solution', icon: 'ph ph-lightbulb', path: '/solution' },
+    { id: 'win', label: 'Impact', icon: 'ph ph-trophy', path: '/impact' },
+    { id: 'proposal', label: 'Proposal', icon: 'ph ph-calculator', path: '/proposal' },
+    { id: 'justification', label: 'Funding', icon: 'ph ph-scales', path: '/funding' },
+    { id: 'roadmap', label: 'Roadmap', icon: 'ph ph-map-trifold', path: '/roadmap' },
 ];
 
 const Navigation: React.FC = () => {

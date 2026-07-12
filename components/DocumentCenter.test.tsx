@@ -36,7 +36,9 @@ describe('DocumentCenter', () => {
 
     it('shows quotation-specific validity and invitation meeting fields', () => {
         render(<DocumentCenter isOpen snapshot={snapshot} onClose={vi.fn()} />);
+        expect(screen.getByLabelText('Proposal introduction')).toBeInTheDocument();
         fireEvent.click(screen.getByRole('tab', { name: 'Quotation' }));
+        expect(screen.getByLabelText('Quotation subject')).toBeInTheDocument();
         expect(screen.getByLabelText('Quotation validity in days')).toBeInTheDocument();
         expect(screen.getByLabelText('Inclusions')).toBeInTheDocument();
         expect(screen.getByLabelText('Exclusions')).toBeInTheDocument();

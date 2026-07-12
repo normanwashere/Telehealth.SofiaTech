@@ -68,7 +68,7 @@ const JustificationSection: React.FC = () => {
                         onClick={() => setActiveInfoModal('primary')}
                     >
                         <div className="absolute top-0 right-0 p-6 opacity-10 group-hover:opacity-20 transition-opacity">
-                            <i className="ph-bank text-9xl text-emerald-400"></i>
+                            <i className="ph ph-bank text-9xl text-emerald-400"></i>
                         </div>
                         <div className="relative z-10">
                             <div className="flex items-center gap-3 mb-6">
@@ -88,7 +88,7 @@ const JustificationSection: React.FC = () => {
                                     : "Appropriate in the Annual Budget/AIP as a development project. DBM guidance is explicit on the 20% DF requirement and linkage to Sec. 287."}
                             </p>
                             <div className="flex items-center gap-2 text-sm text-emerald-400 font-bold group-hover:text-emerald-300">
-                                <i className="ph-info"></i> Click to view legal basis
+                                <i className="ph ph-info"></i> Click to view legal basis
                             </div>
                         </div>
                     </div>
@@ -100,7 +100,7 @@ const JustificationSection: React.FC = () => {
                     >
                         <div className="flex items-center justify-between mb-6">
                             <div className="w-10 h-10 rounded-xl bg-blue-500/20 flex items-center justify-center text-blue-400">
-                                <i className="ph-users-three text-xl"></i>
+                                <i className="ph ph-users-three text-xl"></i>
                             </div>
                             <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider border border-slate-700 px-2 py-1 rounded">
                                 {activeRollout === 'provincial' ? 'Welfare Reprogramming' : 'RA 9994'}
@@ -123,7 +123,7 @@ const JustificationSection: React.FC = () => {
                     >
                         <div className="flex items-center justify-between mb-6">
                             <div className="w-10 h-10 rounded-xl bg-purple-500/20 flex items-center justify-center text-purple-400">
-                                <i className={activeRollout === 'provincial' ? "ph-handshake text-xl" : "ph-buildings text-xl"}></i>
+                                <i className={activeRollout === 'provincial' ? "ph ph-handshake text-xl" : "ph ph-buildings text-xl"}></i>
                             </div>
                             <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider border border-slate-700 px-2 py-1 rounded">
                                 Shared Cost
@@ -154,7 +154,7 @@ const JustificationSection: React.FC = () => {
                             <div className="grid md:grid-cols-2 gap-6">
                                 <div>
                                     <h4 className="text-lg font-bold text-white mb-2 flex items-center gap-2">
-                                        <i className="ph-first-aid text-orange-400"></i> DSWD AICS
+                                        <i className="ph ph-first-aid text-orange-400"></i> DSWD AICS
                                     </h4>
                                     <p className="text-sm text-slate-400 leading-relaxed">
                                         Subsidize medical-related needs for indigent beneficiaries (telehealth access subsidy).
@@ -162,7 +162,7 @@ const JustificationSection: React.FC = () => {
                                 </div>
                                 <div>
                                     <h4 className="text-lg font-bold text-white mb-2 flex items-center gap-2">
-                                        <i className="ph-projector-screen text-orange-400"></i> KALAHI-CIDSS
+                                        <i className="ph ph-projector-screen text-orange-400"></i> KALAHI-CIDSS
                                     </h4>
                                     <p className="text-sm text-slate-400 leading-relaxed">
                                         Barangay-level "digital health infra" proposals through CDD grants.
@@ -170,7 +170,7 @@ const JustificationSection: React.FC = () => {
                                 </div>
                             </div>
                              <div className="mt-4 flex items-center gap-2 text-xs text-orange-400 font-bold group-hover:text-orange-300">
-                                <i className="ph-info"></i> View National Agency details
+                                <i className="ph ph-info"></i> View National Agency details
                             </div>
                         </div>
                     </div>
@@ -181,7 +181,7 @@ const JustificationSection: React.FC = () => {
                         onClick={() => setActiveInfoModal('sustainability')}
                     >
                         <div className="absolute top-0 right-0 p-4 opacity-20">
-                            <i className="ph-trend-up text-6xl text-emerald-400"></i>
+                            <i className="ph ph-trend-up text-6xl text-emerald-400"></i>
                         </div>
                         <h4 className="text-emerald-400 font-bold uppercase text-xs tracking-widest mb-1">Revenue Engine</h4>
                         <h3 className="text-xl font-bold text-white mb-4">PhilHealth Konsulta</h3>
@@ -197,7 +197,7 @@ const JustificationSection: React.FC = () => {
                             <div className="bg-emerald-400 h-full w-3/4"></div>
                         </div>
                         <div className="mt-3 flex items-center gap-2 text-xs text-emerald-400 font-bold group-hover:text-emerald-300">
-                                <i className="ph-calculator"></i> View ROI Projection
+                                <i className="ph ph-calculator"></i> View ROI Projection
                         </div>
                     </div>
 
@@ -212,11 +212,11 @@ const JustificationSection: React.FC = () => {
                          <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
                         <div className="relative z-10">
                             <div className="w-12 h-12 mx-auto bg-slate-700 rounded-full flex items-center justify-center text-white mb-4 group-hover:scale-110 transition-transform shadow-lg group-hover:bg-emerald-500">
-                                <i className="ph-file-text text-2xl"></i>
+                                <i className="ph ph-file-text text-2xl"></i>
                             </div>
                             <h3 className="text-lg font-bold text-white mb-1">Resolution Templates</h3>
                             <p className="text-xs text-slate-400 mb-4">View ready-to-use legal documents</p>
-                            <span className="text-xs font-bold text-emerald-400 uppercase tracking-wider group-hover:underline">Open Library <i className="ph-arrow-right"></i></span>
+                            <span className="text-xs font-bold text-emerald-400 uppercase tracking-wider group-hover:underline">Open Library <i className="ph ph-arrow-right"></i></span>
                         </div>
                     </div>
 
@@ -239,11 +239,11 @@ const JustificationSection: React.FC = () => {
                         <p className="text-slate-400 text-sm mb-4">According to DBM-DILG Joint Memorandum Circulars, the 20% DF can be utilized for:</p>
                         <ul className="space-y-3">
                             <li className="flex items-start gap-3 text-sm text-slate-300">
-                                <i className="ph-check-circle text-emerald-500 mt-0.5"></i>
+                                <i className="ph ph-check-circle text-emerald-500 mt-0.5"></i>
                                 <span><strong>Social Development:</strong> Construction or rehabilitation of health centers, rural health units, and purchase of medical equipment.</span>
                             </li>
                             <li className="flex items-start gap-3 text-sm text-slate-300">
-                                <i className="ph-check-circle text-emerald-500 mt-0.5"></i>
+                                <i className="ph ph-check-circle text-emerald-500 mt-0.5"></i>
                                 <span><strong>Capital Outlay:</strong> Procurement of IT equipment (tablets, kiosks) and connectivity infrastructure (Starlink kits) supporting health digitization.</span>
                             </li>
                         </ul>
@@ -264,14 +264,14 @@ const JustificationSection: React.FC = () => {
                         <h4 className="text-white font-bold text-sm mb-2">Alternative Sources</h4>
                          <ul className="space-y-3">
                             <li className="flex items-start gap-3 text-sm text-slate-300">
-                                <i className="ph-check-circle text-blue-500 mt-0.5"></i>
+                                <i className="ph ph-check-circle text-blue-500 mt-0.5"></i>
                                 <div>
                                     <strong className="block text-white">GAD Fund (5%)</strong>
                                     <span className="text-slate-400">Maternal health, women's wellness checks, and family planning teleconsultations are eligible GAD expenditures.</span>
                                 </div>
                             </li>
                             <li className="flex items-start gap-3 text-sm text-slate-300">
-                                <i className="ph-check-circle text-blue-500 mt-0.5"></i>
+                                <i className="ph ph-check-circle text-blue-500 mt-0.5"></i>
                                 <div>
                                     <strong className="block text-white">Social Pension Reprogramming</strong>
                                     <span className="text-slate-400">Unutilized social pension funds or savings can be reprogrammed to provide "in-kind" health benefits (telehealth subscriptions) which offer higher value than small cash dole-outs.</span>
@@ -290,7 +290,7 @@ const JustificationSection: React.FC = () => {
                     </p>
                     <div className="grid grid-cols-1 gap-4">
                         <div className="bg-purple-950/20 p-4 rounded-xl border border-purple-500/20">
-                            <h4 className="text-purple-400 font-bold text-sm mb-2 flex items-center gap-2"><i className="ph-buildings"></i> LGU Counterparting (Equity Fund)</h4>
+                            <h4 className="text-purple-400 font-bold text-sm mb-2 flex items-center gap-2"><i className="ph ph-buildings"></i> LGU Counterparting (Equity Fund)</h4>
                             <p className="text-slate-400 text-sm mb-2">
                                 For Provincial rollouts, requires component Cities/Municipalities to shoulder 30-50% of the subscription cost for their own constituents.
                             </p>
@@ -300,7 +300,7 @@ const JustificationSection: React.FC = () => {
                             </ul>
                         </div>
                         <div className="bg-slate-800/50 p-4 rounded-xl border border-slate-700">
-                            <h4 className="text-white font-bold text-sm mb-2 flex items-center gap-2"><i className="ph-handshake"></i> Private Sector / CSR</h4>
+                            <h4 className="text-white font-bold text-sm mb-2 flex items-center gap-2"><i className="ph ph-handshake"></i> Private Sector / CSR</h4>
                             <p className="text-slate-400 text-sm">
                                 Partnerships with Telcos (Smart/Globe) to subsidize the <strong>Connectivity Layer</strong> (SIM cards, data plans, or satellite kits) as part of their Corporate Social Responsibility (CSR) or expansion targets.
                             </p>

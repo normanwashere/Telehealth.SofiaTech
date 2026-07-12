@@ -20,6 +20,10 @@
         {
           "key": "Permissions-Policy",
           "value": "camera=(), microphone=(), geolocation=()"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co; img-src 'self' data: blob: https://sofia.static.domains https://konsulta.md https://pldthome.com https://smart.com.ph https://www.transparenttextures.com; frame-src https://www.facebook.com; form-action 'self' mailto:; frame-ancestors 'self'; upgrade-insecure-requests"
         }
       ]
     }

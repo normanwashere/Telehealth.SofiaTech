@@ -11,7 +11,7 @@ const GapSection: React.FC = () => {
             subtitle: "Reaching GIDA",
             description: "For constituents in geographically isolated areas, healthcare isn't just distant—it's a dangerous journey.",
             image: "https://sofia.static.domains/Health/images/GIda.png",
-            icon: "ph-mountains",
+            icon: "ph ph-mountains",
             color: "cyan"
         },
         {
@@ -20,7 +20,7 @@ const GapSection: React.FC = () => {
             subtitle: "Seniors & PWDs",
             description: "Our most vulnerable citizens often suffer in silence, unable to overcome physical barriers to care.",
             image: "https://sofia.static.domains/Health/images/Senior.png",
-            icon: "ph-person-simple-walk",
+            icon: "ph ph-person-simple-walk",
             color: "red"
         },
         {
@@ -29,7 +29,7 @@ const GapSection: React.FC = () => {
             subtitle: "Overwhelmed & Burned Out",
             description: "Impossible patient ratios are compromising the quality of care for everyone.",
             image: "https://sofia.static.domains/Health/images/facility.png",
-            icon: "ph-scales",
+            icon: "ph ph-scales",
             color: "blue"
         },
         {
@@ -38,7 +38,7 @@ const GapSection: React.FC = () => {
             subtitle: "Lost Wages & Time",
             description: "A full day of lost wages and endless queues is a tax on the poor.",
             image: "https://sofia.static.domains/Health/images/patient.png",
-            icon: "ph-timer",
+            icon: "ph ph-timer",
             color: "amber"
         }
     ];
@@ -91,7 +91,7 @@ const GapSection: React.FC = () => {
                                 </p>
 
                                 <div className="mt-6 flex items-center gap-2 text-white text-sm font-bold uppercase tracking-widest opacity-0 transform translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 delay-100">
-                                    Read More <i className="ph-arrow-right"></i>
+                                    Read More <i className="ph ph-arrow-right"></i>
                                 </div>
                             </div>
                         </div>
@@ -113,7 +113,7 @@ const GapSection: React.FC = () => {
                         <div className="bg-transparent p-8 rounded-2xl border border-cyan-500/30 backdrop-blur-md">
                             <div className="flex items-start gap-6">
                                 <div className="bg-cyan-500/20 p-4 rounded-xl shrink-0">
-                                    <i className="ph-path text-cyan-400 text-3xl"></i>
+                                    <i className="ph ph-path text-cyan-400 text-3xl"></i>
                                 </div>
                                 <div>
                                     <h4 className="text-cyan-400 font-bold uppercase text-sm tracking-widest mb-3">The Logistical Nightmare</h4>
@@ -126,7 +126,7 @@ const GapSection: React.FC = () => {
                         <div className="bg-transparent p-8 rounded-2xl border border-cyan-500/30 backdrop-blur-md">
                             <div className="flex items-start gap-6">
                                 <div className="bg-cyan-500/20 p-4 rounded-xl shrink-0">
-                                    <i className="ph-activity text-cyan-400 text-3xl"></i>
+                                    <i className="ph ph-activity text-cyan-400 text-3xl"></i>
                                 </div>
                                 <div>
                                     <h4 className="text-cyan-400 font-bold uppercase text-sm tracking-widest mb-3">The Fatal Delay</h4>
@@ -142,16 +142,16 @@ const GapSection: React.FC = () => {
                             <h3 className="text-2xl font-bold text-white mb-6">Impact on Consultation Access</h3>
                             <ul className="space-y-4">
                                 <li className="flex items-center gap-4 text-slate-300 text-base">
-                                    <i className="ph-x-circle text-red-400 text-xl"></i> No access to doctors for early symptom detection
+                                    <i className="ph ph-x-circle text-red-400 text-xl"></i> No access to doctors for early symptom detection
                                 </li>
                                 <li className="flex items-center gap-4 text-slate-300 text-base">
-                                    <i className="ph-x-circle text-red-400 text-xl"></i> Lack of consistent prenatal monitoring consultations
+                                    <i className="ph ph-x-circle text-red-400 text-xl"></i> Lack of consistent prenatal monitoring consultations
                                 </li>
                                 <li className="flex items-center gap-4 text-slate-300 text-base">
-                                    <i className="ph-x-circle text-red-400 text-xl"></i> Patients delay medical advice until conditions are critical
+                                    <i className="ph ph-x-circle text-red-400 text-xl"></i> Patients delay medical advice until conditions are critical
                                 </li>
                                 <li className="flex items-center gap-4 text-slate-300 text-base">
-                                    <i className="ph-x-circle text-red-400 text-xl"></i> Zero access to specialist opinions without travel
+                                    <i className="ph ph-x-circle text-red-400 text-xl"></i> Zero access to specialist opinions without travel
                                 </li>
                             </ul>
                         </div>
@@ -172,7 +172,7 @@ const GapSection: React.FC = () => {
                         <div className="bg-transparent p-8 rounded-2xl border border-red-500/30 backdrop-blur-md">
                             <div className="flex items-start gap-6">
                                 <div className="bg-red-500/20 p-4 rounded-xl shrink-0">
-                                    <i className="ph-person-simple-walk text-red-400 text-3xl"></i>
+                                    <i className="ph ph-person-simple-walk text-red-400 text-3xl"></i>
                                 </div>
                                 <div>
                                     <h4 className="text-red-400 font-bold uppercase text-sm tracking-widest mb-3">The Physical Barrier</h4>
@@ -186,7 +186,7 @@ const GapSection: React.FC = () => {
                         <div className="bg-transparent p-8 rounded-2xl border border-red-500/30 backdrop-blur-md">
                             <div className="flex items-start gap-6">
                                 <div className="bg-red-500/20 p-4 rounded-xl shrink-0">
-                                    <i className="ph-heart-break text-red-400 text-3xl"></i>
+                                    <i className="ph ph-heart-break text-red-400 text-3xl"></i>
                                 </div>
                                 <div>
                                     <h4 className="text-red-400 font-bold uppercase text-sm tracking-widest mb-3">The Silent Decline</h4>
@@ -202,16 +202,16 @@ const GapSection: React.FC = () => {
                             <h3 className="text-2xl font-bold text-white mb-6">Impact on Consultation Access</h3>
                             <ul className="space-y-4">
                                 <li className="flex items-center gap-4 text-slate-300 text-base">
-                                    <i className="ph-x-circle text-red-400 text-xl"></i> Caregivers miss work for simple prescription updates
+                                    <i className="ph ph-x-circle text-red-400 text-xl"></i> Caregivers miss work for simple prescription updates
                                 </li>
                                 <li className="flex items-center gap-4 text-slate-300 text-base">
-                                    <i className="ph-x-circle text-red-400 text-xl"></i> Conditions worsen because physical follow-ups are too hard
+                                    <i className="ph ph-x-circle text-red-400 text-xl"></i> Conditions worsen because physical follow-ups are too hard
                                 </li>
                                 <li className="flex items-center gap-4 text-slate-300 text-base">
-                                    <i className="ph-x-circle text-red-400 text-xl"></i> Medication non-adherence due to lack of doctor supervision
+                                    <i className="ph ph-x-circle text-red-400 text-xl"></i> Medication non-adherence due to lack of doctor supervision
                                 </li>
                                 <li className="flex items-center gap-4 text-slate-300 text-base">
-                                    <i className="ph-x-circle text-red-400 text-xl"></i> Seniors endure pain to avoid the burden of travel for check-ups
+                                    <i className="ph ph-x-circle text-red-400 text-xl"></i> Seniors endure pain to avoid the burden of travel for check-ups
                                 </li>
                             </ul>
                         </div>
@@ -232,7 +232,7 @@ const GapSection: React.FC = () => {
                         <div className="bg-transparent p-8 rounded-2xl border border-blue-500/30 backdrop-blur-md">
                             <div className="flex items-start gap-6">
                                 <div className="bg-blue-500/20 p-4 rounded-xl shrink-0">
-                                    <i className="ph-users-three text-blue-400 text-3xl"></i>
+                                    <i className="ph ph-users-three text-blue-400 text-3xl"></i>
                                 </div>
                                 <div>
                                     <h4 className="text-blue-400 font-bold uppercase text-sm tracking-widest mb-3">The Impossible Ratio</h4>
@@ -246,7 +246,7 @@ const GapSection: React.FC = () => {
                         <div className="bg-transparent p-8 rounded-2xl border border-blue-500/30 backdrop-blur-md">
                             <div className="flex items-start gap-6">
                                 <div className="bg-blue-500/20 p-4 rounded-xl shrink-0">
-                                    <i className="ph-warning-octagon text-blue-400 text-3xl"></i>
+                                    <i className="ph ph-warning-octagon text-blue-400 text-3xl"></i>
                                 </div>
                                 <div>
                                     <h4 className="text-blue-400 font-bold uppercase text-sm tracking-widest mb-3">The Quality Gap</h4>
@@ -262,16 +262,16 @@ const GapSection: React.FC = () => {
                             <h3 className="text-2xl font-bold text-white mb-6">Impact on Consultation Quality</h3>
                             <ul className="space-y-4">
                                 <li className="flex items-center gap-4 text-slate-300 text-base">
-                                    <i className="ph-x-circle text-red-400 text-xl"></i> RHUs clogged by minor cases suitable for tele-triage
+                                    <i className="ph ph-x-circle text-red-400 text-xl"></i> RHUs clogged by minor cases suitable for tele-triage
                                 </li>
                                 <li className="flex items-center gap-4 text-slate-300 text-base">
-                                    <i className="ph-x-circle text-red-400 text-xl"></i> Rushed &lt;3 minute consultations due to volume
+                                    <i className="ph ph-x-circle text-red-400 text-xl"></i> Rushed &lt;3 minute consultations due to volume
                                 </li>
                                 <li className="flex items-center gap-4 text-slate-300 text-base">
-                                    <i className="ph-x-circle text-red-400 text-xl"></i> No continuity of care without digital patient records
+                                    <i className="ph ph-x-circle text-red-400 text-xl"></i> No continuity of care without digital patient records
                                 </li>
                                 <li className="flex items-center gap-4 text-slate-300 text-base">
-                                    <i className="ph-x-circle text-red-400 text-xl"></i> Specialists remain inaccessible at primary care level
+                                    <i className="ph ph-x-circle text-red-400 text-xl"></i> Specialists remain inaccessible at primary care level
                                 </li>
                             </ul>
                         </div>
@@ -292,7 +292,7 @@ const GapSection: React.FC = () => {
                         <div className="bg-transparent p-8 rounded-2xl border border-amber-500/30 backdrop-blur-md">
                             <div className="flex items-start gap-6">
                                 <div className="bg-amber-500/20 p-4 rounded-xl shrink-0">
-                                    <i className="ph-money text-amber-400 text-3xl"></i>
+                                    <i className="ph ph-money text-amber-400 text-3xl"></i>
                                 </div>
                                 <div>
                                     <h4 className="text-amber-400 font-bold uppercase text-sm tracking-widest mb-3">The Economic Tax</h4>
@@ -306,7 +306,7 @@ const GapSection: React.FC = () => {
                         <div className="bg-transparent p-8 rounded-2xl border border-amber-500/30 backdrop-blur-md">
                             <div className="flex items-start gap-6">
                                 <div className="bg-amber-500/20 p-4 rounded-xl shrink-0">
-                                    <i className="ph-trend-down text-amber-400 text-3xl"></i>
+                                    <i className="ph ph-trend-down text-amber-400 text-3xl"></i>
                                 </div>
                                 <div>
                                     <h4 className="text-amber-400 font-bold uppercase text-sm tracking-widest mb-3">The Cycle of Poverty</h4>
@@ -322,16 +322,16 @@ const GapSection: React.FC = () => {
                             <h3 className="text-2xl font-bold text-white mb-6">Impact on Consultation Access</h3>
                             <ul className="space-y-4">
                                 <li className="flex items-center gap-4 text-slate-300 text-base">
-                                    <i className="ph-x-circle text-red-400 text-xl"></i> A 10-minute consult costs a full day's wage
+                                    <i className="ph ph-x-circle text-red-400 text-xl"></i> A 10-minute consult costs a full day's wage
                                 </li>
                                 <li className="flex items-center gap-4 text-slate-300 text-base">
-                                    <i className="ph-x-circle text-red-400 text-xl"></i> Transport fares exceed the value of free medicine
+                                    <i className="ph ph-x-circle text-red-400 text-xl"></i> Transport fares exceed the value of free medicine
                                 </li>
                                 <li className="flex items-center gap-4 text-slate-300 text-base">
-                                    <i className="ph-x-circle text-red-400 text-xl"></i> Reliance on unproven self-medication to avoid clinic visits
+                                    <i className="ph ph-x-circle text-red-400 text-xl"></i> Reliance on unproven self-medication to avoid clinic visits
                                 </li>
                                 <li className="flex items-center gap-4 text-slate-300 text-base">
-                                    <i className="ph-x-circle text-red-400 text-xl"></i> Late-stage diagnosis increases long-term treatment costs
+                                    <i className="ph ph-x-circle text-red-400 text-xl"></i> Late-stage diagnosis increases long-term treatment costs
                                 </li>
                             </ul>
                         </div>

@@ -93,7 +93,7 @@ const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children, colorCl
                         className={`absolute ${isImageModal ? '-top-4 -right-4 z-50' : 'top-4 right-4'} text-slate-400 hover:text-white transition-colors z-20`}
                         aria-label="Close modal"
                     >
-                        <i className={`ph-x${isImageModal ? '-circle' : ''} text-${isImageModal ? '4xl bg-slate-900 rounded-full text-white shadow-lg' : '2xl'}`}></i>
+                        <i className={`ph ph-x${isImageModal ? '-circle' : ''} text-${isImageModal ? '4xl bg-slate-900 rounded-full text-white shadow-lg' : '2xl'}`}></i>
                     </button>
 
                     {!isImageModal && title && (

@@ -53,7 +53,7 @@ const VisionSection: React.FC<VisionSectionProps> = ({ onNavigate }) => {
                 >
                     <div className="absolute -inset-3 rounded-xl bg-gradient-to-r from-teal-400 to-emerald-600 opacity-20 blur-lg transition-all duration-200 group-hover:opacity-40 group-hover:inset-1"></div>
                     <span className="relative flex items-center gap-3">
-                        Launch the Partnership <i className="ph-arrow-right font-bold"></i>
+                        Launch the Partnership <i className="ph ph-arrow-right font-bold"></i>
                     </span>
                 </button>
 
