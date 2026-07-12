@@ -44,12 +44,18 @@ describe('DOCX renderer', () => {
 
     it('preserves long editable content in native Word XML', async () => {
         const long = createLongDocumentFixture();
-        const blob = await renderDocumentDocx('quotation', long);
-        const zip = await JSZip.loadAsync(await blob.arrayBuffer());
-        const documentXml = await zip.file('word/document.xml')!.async('string');
-        expect(documentXml).toContain(long.fields.recipientOffice);
-        expect(documentXml).toContain(long.fields.inclusions);
-        expect(documentXml).toContain(long.fields.paymentNotes.slice(0, 120));
-        expect(documentXml).toContain(long.fields.signatoryTitle);
+        const quotationBlob = await renderDocumentDocx('quotation', long);
+        const quotationZip = await JSZip.loadAsync(await quotationBlob.arrayBuffer());
+        const quotationXml = await quotationZip.file('word/document.xml')!.async('string');
+        expect(quotationXml).toContain(long.fields.recipientOffice);
+        expect(quotationXml).toContain(long.fields.inclusions);
+        expect(quotationXml).toContain(long.fields.paymentNotes.slice(0, 120));
+        expect(quotationXml).toContain('Prepared by: Sofia Technology');
+        expect(quotationXml).toContain('Signature and date');
+
+        const proposalBlob = await renderDocumentDocx('proposal', long);
+        const proposalZip = await JSZip.loadAsync(await proposalBlob.arrayBuffer());
+        const proposalXml = await proposalZip.file('word/document.xml')!.async('string');
+        expect(proposalXml).toContain(long.fields.signatoryTitle);
     });
 });

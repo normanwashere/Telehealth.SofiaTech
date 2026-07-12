@@ -33,7 +33,7 @@ describe('document templates', () => {
     it('uses shared financial values in the quotation without recalculation', () => {
         const sections = buildDocumentSections('quotation', data);
         const serialized = JSON.stringify(sections);
-        expect(serialized).toContain('₱49,950,000');
+        expect(serialized).toContain('PHP 49,950,000');
         expect(serialized).toContain('ST-20260712-ABC123');
     });
 

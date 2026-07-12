@@ -1,18 +1,23 @@
 import React from 'react';
-import { Document, Page, StyleSheet, Text, View, pdf } from '@react-pdf/renderer';
+import { Document, Font, Page, StyleSheet, Text, View, pdf } from '@react-pdf/renderer';
+import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import { DOCUMENT_DESIGN, DOCUMENT_PRESENTATION } from '../design';
 import { buildDocumentSections } from '../templates';
 import type { DocumentSection, DocumentType, ProposalDocumentData } from '../types';
 
 const { colors } = DOCUMENT_DESIGN;
+Font.registerHyphenationCallback((word) => [word]);
 const styles = StyleSheet.create({
-    page: { paddingTop: 42, paddingBottom: 54, paddingHorizontal: 42, fontFamily: 'Helvetica', fontSize: 10, color: colors.ink, lineHeight: 1.45 },
+    page: { paddingTop: 42, paddingBottom: 54, paddingHorizontal: 42, backgroundColor: colors.white, fontFamily: 'Helvetica', fontSize: 10, color: colors.ink, lineHeight: 1.45 },
+    pageCanvas: { position: 'absolute', top: -42, right: -42, bottom: -54, left: -42, backgroundColor: colors.white },
     brandBand: { marginHorizontal: -42, marginTop: -42, marginBottom: 18, paddingHorizontal: 42, paddingTop: 28, paddingBottom: 26, backgroundColor: colors.primary },
+    compactBrandBand: { paddingTop: 18, paddingBottom: 18, marginBottom: 12 },
     brandRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 24 },
     brandName: { color: colors.white, fontSize: 11, fontWeight: 700 },
     kicker: { color: '#6EE7B7', fontSize: 7.5, marginTop: 3 },
     headerMeta: { color: '#D1FAE5', fontSize: 7.5, textAlign: 'right', lineHeight: 1.35 },
     h1: { color: colors.white, fontSize: 24, fontWeight: 700, lineHeight: 1.08 },
+    compactH1: { fontSize: 20 },
     location: { color: '#D1FAE5', fontSize: 10, marginTop: 8 },
     h2Row: { flexDirection: 'row', alignItems: 'center', marginTop: 17, marginBottom: 7 },
     h2Marker: { width: 3, height: 12, backgroundColor: colors.accent, marginRight: 7 },
@@ -44,10 +49,14 @@ const styles = StyleSheet.create({
     agendaNumber: { width: 24, color: '#087F5B', fontWeight: 700 },
     signature: { marginTop: 25, width: '55%', borderTopWidth: 0.8, borderTopColor: colors.muted, paddingTop: 6 },
     acceptance: { marginTop: 18, padding: 12, borderWidth: 0.5, borderColor: colors.rule },
+    compactAcceptance: { marginTop: 10, padding: 8 },
     acceptanceHeading: { color: colors.primary, fontSize: 8, fontWeight: 700, textTransform: 'uppercase' },
     acceptanceLines: { flexDirection: 'row', gap: 16, marginTop: 24 },
     acceptanceLine: { flexGrow: 1, flexBasis: 0, borderTopWidth: 0.5, borderTopColor: colors.muted, paddingTop: 5, color: colors.muted, fontSize: 7.5 },
-    footer: { position: 'absolute', left: 42, right: 42, bottom: 20, paddingTop: 7, borderTopWidth: 0.5, borderTopColor: colors.rule, flexDirection: 'row', justifyContent: 'space-between', color: colors.muted, fontSize: 7.5 },
+    footerRule: { position: 'absolute', left: 42, right: 42, bottom: 32, borderTopWidth: 0.5, borderTopColor: colors.rule },
+    footerText: { position: 'absolute', bottom: 19, color: colors.muted, fontSize: 7.5 },
+    footerLeft: { left: 42 },
+    footerCenter: { left: 150, right: 150, textAlign: 'center' },
 });
 
 function PdfMetadata({ rows }: { rows: Array<[string, string]> }) {
@@ -60,19 +69,34 @@ function PdfSection({ section }: { section: DocumentSection }) {
     if (section.kind === 'metadata' || section.kind === 'keyValues') return <PdfMetadata rows={section.rows} />;
     if (section.kind === 'metrics') return <View style={styles.metrics} wrap={false}>{section.items.map((item) => <View key={item.label} style={styles.metric}><Text style={styles.metricLabel}>{item.label}</Text><Text style={styles.metricValue}>{item.value}</Text></View>)}</View>;
     if (section.kind === 'note') return <Text style={styles.note} wrap={false}>{section.text}</Text>;
-    if (section.kind === 'table') return <View style={styles.table}><View style={[styles.tableRow, styles.tableHeader]} fixed>{section.headers.map((header, index) => <View key={header} style={styles.tableCell}><Text style={[styles.tableHeaderText, index > 0 ? styles.numeric : {}]}>{header}</Text></View>)}</View>{section.rows.map((row, rowIndex) => <View key={rowIndex} style={[styles.tableRow, rowIndex % 2 ? styles.alternateRow : {}]} wrap={false}>{row.map((cell, cellIndex) => <View key={cellIndex} style={styles.tableCell}><Text style={[styles.tableBodyText, cellIndex > 0 ? styles.numeric : {}]}>{cell}</Text></View>)}</View>)}</View>;
+    if (section.kind === 'table') return <View style={styles.table} wrap={false}><View style={[styles.tableRow, styles.tableHeader]}>{section.headers.map((header, index) => <View key={header} style={styles.tableCell}><Text style={[styles.tableHeaderText, index > 0 ? styles.numeric : {}]}>{header}</Text></View>)}</View>{section.rows.map((row, rowIndex) => <View key={rowIndex} style={[styles.tableRow, rowIndex % 2 ? styles.alternateRow : {}]}>{row.map((cell, cellIndex) => <View key={cellIndex} style={styles.tableCell}><Text style={[styles.tableBodyText, cellIndex > 0 ? styles.numeric : {}]}>{cell}</Text></View>)}</View>)}</View>;
     if (section.kind === 'total') return <View style={styles.total} wrap={false}><Text style={styles.totalLabel}>{section.label}</Text><Text style={styles.totalValue}>{section.value}</Text>{section.supportingText && <Text style={styles.totalSupporting}>{section.supportingText}</Text>}</View>;
     if (section.kind === 'agenda') return <View wrap={false}><Text style={styles.agendaLabel}>Proposed agenda</Text>{section.items.map((item, index) => <View key={item} style={styles.agendaItem}><Text style={styles.agendaNumber}>{String(index + 1).padStart(2, '0')}</Text><Text>{item}</Text></View>)}</View>;
-    if (section.kind === 'acceptance') return <View style={styles.acceptance} wrap={false}><Text style={styles.acceptanceHeading}>{section.heading}</Text><View style={styles.acceptanceLines}>{section.lines.map((line) => <Text key={line} style={styles.acceptanceLine}>{line}</Text>)}</View></View>;
+    if (section.kind === 'acceptance') return <View style={[styles.acceptance, styles.compactAcceptance]} wrap={false}><Text style={styles.acceptanceHeading}>{section.heading}</Text><View style={styles.acceptanceLines}>{section.lines.map((line) => <Text key={line} style={styles.acceptanceLine}>{line}</Text>)}</View></View>;
     return <View style={styles.signature} wrap={false}><Text>{section.name}</Text><Text style={{ color: colors.muted }}>{section.title}</Text></View>;
 }
 
 export function ProposalPdf({ type, data }: { type: DocumentType; data: ProposalDocumentData }) {
     const presentation = DOCUMENT_PRESENTATION[type];
     const [title, ...sections] = buildDocumentSections(type, data);
-    return <Document title={`${type} ${data.reference}`} author="Sofia Technology" subject={data.location.municipalityDistrict}><Page size="A4" style={styles.page} wrap><View style={styles.brandBand} wrap={false}><View style={styles.brandRow}><View><Text style={styles.brandName}>SOFIA TECHNOLOGY</Text><Text style={styles.kicker}>{presentation.kicker}</Text></View><Text style={styles.headerMeta}>{data.reference}{'\n'}{data.generatedDate}</Text></View><Text style={styles.h1}>{title.kind === 'heading' ? title.text : presentation.kicker}</Text><Text style={styles.location}>{data.location.municipalityDistrict}, {data.location.provinceCity}</Text></View>{sections.map((section, index) => <PdfSection key={`${section.kind}-${index}`} section={section} />)}<View style={styles.footer} fixed><Text>{data.reference}</Text><Text>{presentation.footerLabel}</Text><Text render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`} /></View></Page></Document>;
+    const compact = type === 'quotation';
+    return <Document title={`${type} ${data.reference}`} author="Sofia Technology" subject={data.location.municipalityDistrict}><Page size="A4" style={styles.page} wrap><View style={styles.pageCanvas} fixed /><View style={[styles.brandBand, compact ? styles.compactBrandBand : {}]} wrap={false}><View style={[styles.brandRow, compact ? { marginBottom: 14 } : {}]}><View><Text style={styles.brandName}>SOFIA TECHNOLOGY</Text><Text style={styles.kicker}>{presentation.kicker}</Text></View><Text style={styles.headerMeta}>{data.reference}{'\n'}{data.generatedDate}</Text></View><Text style={[styles.h1, compact ? styles.compactH1 : {}]}>{title.kind === 'heading' ? title.text : presentation.kicker}</Text><Text style={styles.location}>{data.location.municipalityDistrict}, {data.location.provinceCity}</Text></View>{sections.map((section, index) => <PdfSection key={`${section.kind}-${index}`} section={section} />)}<View style={styles.footerRule} fixed /><Text style={[styles.footerText, styles.footerLeft]} fixed>{data.reference}</Text><Text style={[styles.footerText, styles.footerCenter]} fixed>{presentation.footerLabel}</Text></Page></Document>;
 }
 
 export async function renderDocumentPdf(type: DocumentType, data: ProposalDocumentData): Promise<Blob> {
-    return pdf(<ProposalPdf type={type} data={data} />).toBlob();
+    const source = await pdf(<ProposalPdf type={type} data={data} />).toBlob();
+    const document = await PDFDocument.load(await source.arrayBuffer());
+    const font = await document.embedFont(StandardFonts.Helvetica);
+    const pages = document.getPages();
+    pages.forEach((page, index) => {
+        const label = `Page ${index + 1} of ${pages.length}`;
+        page.drawText(label, {
+            x: page.getWidth() - 42 - font.widthOfTextAtSize(label, 7.5),
+            y: 19,
+            size: 7.5,
+            font,
+            color: rgb(82 / 255, 100 / 255, 94 / 255),
+        });
+    });
+    return new Blob([await document.save()], { type: 'application/pdf' });
 }

@@ -1,6 +1,6 @@
 import type { DocumentSection, ProposalDocumentData } from '../types';
 
-const money = (value: number) => `₱${Math.round(value).toLocaleString('en-PH')}`;
+const money = (value: number) => `PHP ${Math.round(value).toLocaleString('en-PH')}`;
 
 export function buildQuotationSections(data: ProposalDocumentData): DocumentSection[] {
     return [
@@ -14,7 +14,6 @@ export function buildQuotationSections(data: ProposalDocumentData): DocumentSect
         { kind: 'heading', text: 'Exclusions And Payment Notes', level: 2 },
         { kind: 'paragraph', text: `${data.fields.exclusions}${data.fields.paymentNotes ? ` Payment notes: ${data.fields.paymentNotes}` : ''}` },
         { kind: 'note', text: 'This generated quotation is an estimate for discussion. It is not approved, accepted, signed, or assigned an official procurement number by this application.' },
-        { kind: 'signature', name: data.fields.signatoryName, title: data.fields.signatoryTitle },
-        { kind: 'acceptance', heading: 'Optional manual acceptance', lines: ['Authorized representative', 'Signature and date'] },
+        { kind: 'acceptance', heading: 'Optional manual acceptance', lines: [`Prepared by: ${data.fields.signatoryName}`, 'Authorized representative', 'Signature and date'] },
     ];
 }

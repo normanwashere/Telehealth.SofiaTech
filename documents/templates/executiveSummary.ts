@@ -1,6 +1,6 @@
 import type { DocumentSection, ProposalDocumentData } from '../types';
 
-const money = (value: number) => `₱${Math.round(value).toLocaleString('en-PH')}`;
+const money = (value: number) => `PHP ${Math.round(value).toLocaleString('en-PH')}`;
 
 export function buildExecutiveSummarySections(data: ProposalDocumentData): DocumentSection[] {
     return [
