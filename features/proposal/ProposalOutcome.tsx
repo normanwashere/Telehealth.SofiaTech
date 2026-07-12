@@ -1,0 +1,59 @@
+import React, { useState } from 'react';
+import type { ProposalSnapshot } from './types';
+import { AssumptionsDisclosure } from './AssumptionsDisclosure';
+
+interface ProposalOutcomeProps {
+    snapshot: ProposalSnapshot | null;
+    onGenerateDocuments: (snapshot: ProposalSnapshot) => void;
+}
+
+const formatCurrency = (value: number) => new Intl.NumberFormat('en-PH', {
+    style: 'currency',
+    currency: 'PHP',
+    maximumFractionDigits: 0,
+}).format(value);
+
+export function ProposalOutcome({ snapshot, onGenerateDocuments }: ProposalOutcomeProps) {
+    const [copyMessage, setCopyMessage] = useState('');
+    if (!snapshot) return null;
+
+    const copyLink = async () => {
+        try {
+            await navigator.clipboard.writeText(window.location.href);
+            setCopyMessage('Proposal link copied.');
+        } catch {
+            setCopyMessage('The proposal link could not be copied.');
+        }
+    };
+
+    const contactUrl = import.meta.env.VITE_PRESENTATION_CONTACT_URL || 'mailto:partnerships@sofiatech.ph';
+
+    return (
+        <section className="glass-strong border border-emerald-500/30 rounded-3xl p-8 md:p-12" aria-labelledby="proposal-ready-title">
+            <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+                <div>
+                    <p className="text-xs font-bold uppercase tracking-widest text-emerald-400">Decision package</p>
+                    <h2 id="proposal-ready-title" className="mt-2 text-3xl font-black text-white">Proposal Ready</h2>
+                    <p className="mt-2 text-slate-400">{snapshot.location.municipalityDistrict}, {snapshot.location.provinceCity}</p>
+                </div>
+                <p className="text-sm text-slate-500">Source: {snapshot.datasetLabel}</p>
+            </div>
+
+            <div className="mt-8 grid gap-4 sm:grid-cols-3">
+                <div className="border border-white/10 p-5"><p className="text-xs uppercase text-slate-500">Project cost</p><p className="mt-2 text-2xl font-black text-white">{formatCurrency(snapshot.totalProjectCost)}</p></div>
+                <div className="border border-white/10 p-5"><p className="text-xs uppercase text-slate-500">Estimated traditional value</p><p className="mt-2 text-2xl font-black text-white">{formatCurrency(snapshot.totalTraditionalValue)}</p></div>
+                <div className="border border-amber-500/30 p-5"><p className="text-xs uppercase text-amber-300">Estimated savings</p><p className="mt-2 text-2xl font-black text-amber-400">{formatCurrency(snapshot.totalSavings)}</p></div>
+            </div>
+
+            <p className="mt-5 text-xs leading-relaxed text-slate-500">Financial figures are estimates based on the disclosed assumptions and current calculator inputs. They are not an approved procurement amount.</p>
+            <AssumptionsDisclosure />
+
+            <div className="mt-8 flex flex-wrap gap-3">
+                <button type="button" onClick={() => onGenerateDocuments(snapshot)} className="bg-emerald-500 px-5 py-3 font-bold text-slate-950">Generate Documents</button>
+                <button type="button" onClick={copyLink} className="border border-white/15 px-5 py-3 font-bold text-white">Copy Proposal Link</button>
+                <a href={contactUrl} className="border border-white/15 px-5 py-3 font-bold text-white">Request Presentation</a>
+            </div>
+            <p className="mt-3 min-h-5 text-sm text-emerald-300" role="status">{copyMessage}</p>
+        </section>
+    );
+}

@@ -6,6 +6,9 @@ import Modal from '../components/Modal';
 import { useLocationDirectory } from '../hooks/useLocationDirectory';
 import { useLocationDemographics } from '../hooks/useLocationDemographics';
 import { calculateProposal, getDefaultUnits, PROPOSAL_ASSUMPTIONS, type PlanType } from '../features/proposal/calculator';
+import { ProposalOutcome } from '../features/proposal/ProposalOutcome';
+import type { ProposalSnapshot } from '../features/proposal/types';
+import { DocumentCenter } from '../components/DocumentCenter';
 
 const parseLocationId = (value: string | null) => {
     if (!value || !/^\d+$/.test(value)) return null;
@@ -33,6 +36,7 @@ const ProposalSection: React.FC = () => {
 
     // Modal State
     const [activeDetailModal, setActiveDetailModal] = useState<string | null>(null);
+    const [documentSnapshot, setDocumentSnapshot] = useState<ProposalSnapshot | null>(null);
 
     // Collapsible Selector State
     const [isSelectorOpen, setIsSelectorOpen] = useState(true);
@@ -193,6 +197,22 @@ const ProposalSection: React.FC = () => {
     const annualTransportCost = visitsPerYear * PROPOSAL_ASSUMPTIONS.transportCostPerVisit;
     const annualLostWages = visitsPerYear * PROPOSAL_ASSUMPTIONS.dailyWage;
     const mobileDataCost = visitsPerYear * PROPOSAL_ASSUMPTIONS.mobileDataCostPerVisit;
+    const proposalSnapshot = useMemo<ProposalSnapshot | null>(() => {
+        if (!selectedLocation || !currentRecord || isCustomQuote) return null;
+        return {
+            location: selectedLocation,
+            datasetLabel: import.meta.env.VITE_DATASET_LABEL || 'COMELEC-derived voter demographic data',
+            planType,
+            units,
+            totalVoters,
+            bundlePrice,
+            includedHardwareSets,
+            totalProjectCost,
+            totalTraditionalValue,
+            totalSavings,
+            generatedAt: new Date().toISOString(),
+        };
+    }, [bundlePrice, currentRecord, includedHardwareSets, isCustomQuote, planType, selectedLocation, totalProjectCost, totalSavings, totalTraditionalValue, totalVoters, units]);
 
     const minAllowedPrice = planType === 'individual' ? 899 : 2499;
     const maxAllowedPrice = planType === 'individual' ? 999 : 3999;
@@ -808,6 +828,8 @@ const ProposalSection: React.FC = () => {
                 {/* --- DETAILED MODALS --- */}
 
                 {/* 1. Video Consults Modal */}
+                <ProposalOutcome snapshot={proposalSnapshot} onGenerateDocuments={setDocumentSnapshot} />
+
                 <Modal isOpen={activeDetailModal === 'consults'} onClose={() => setActiveDetailModal(null)} title="Video Consultations" colorClass="text-emerald-400">
                     <div className="space-y-6 mt-4">
                         <div className="bg-emerald-950/30 p-5 rounded-xl border border-emerald-500/20">
@@ -1000,6 +1022,7 @@ const ProposalSection: React.FC = () => {
                     </div>
                 </Modal>
             </div>
+            <DocumentCenter isOpen={documentSnapshot !== null} snapshot={documentSnapshot} onClose={() => setDocumentSnapshot(null)} />
         </section>
     );
 };
