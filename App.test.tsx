@@ -22,7 +22,8 @@ describe('pitch journey routing', () => {
     it('moves the primary vision CTA to the gap', async () => {
         render(<App />);
 
-        fireEvent.click(screen.getByRole('button', { name: /Launch the Partnership/i }));
+        expect(await screen.findByText('LGU Digital Health Proposal')).toBeInTheDocument();
+        fireEvent.click(await screen.findByRole('button', { name: /Launch the Partnership/i }));
 
         await waitFor(() => expect(window.location.pathname).toBe('/gap'));
         expect(screen.getByRole('heading', { name: 'Gap page' })).toBeInTheDocument();
@@ -32,7 +33,7 @@ describe('pitch journey routing', () => {
         window.history.pushState({}, '', '/impact');
         render(<App />);
 
-        fireEvent.click(screen.getByRole('button', { name: 'Build Your Proposal' }));
+        fireEvent.click(await screen.findByRole('button', { name: 'Build Your Proposal' }));
 
         await waitFor(() => expect(window.location.pathname).toBe('/proposal'));
         expect(screen.getByRole('heading', { name: 'Proposal page' })).toBeInTheDocument();

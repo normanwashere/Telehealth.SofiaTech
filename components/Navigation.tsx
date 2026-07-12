@@ -49,7 +49,8 @@ const Navigation: React.FC = () => {
                                 <li key={item.id} className="flex-1 md:flex-none">
                                     <Link
                                         to={item.path}
-                                        className="relative w-20 md:w-28 h-20 flex flex-col items-center justify-center group focus:outline-none"
+                                        aria-current={isActive ? 'page' : undefined}
+                                        className="relative w-20 md:w-28 h-20 flex flex-col items-center justify-center group focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-inset"
                                     >
                                         {/* Active Light Splash */}
                                         <div className={`absolute inset-x-0 top-0 h-full bg-gradient-to-b from-emerald-500/10 to-transparent transition-opacity duration-300 ${isActive ? 'opacity-100' : 'opacity-0'}`}></div>
@@ -64,7 +65,7 @@ const Navigation: React.FC = () => {
                                                 ? 'bg-emerald-500/20 text-emerald-400 translate-y-[-2px] shadow-lg shadow-emerald-900/20'
                                                 : 'text-slate-500 group-hover:text-slate-300 group-hover:bg-white/5'}
                                         `}>
-                                            <i className={`${item.icon} text-2xl transition-transform duration-300 ${isActive ? 'scale-110' : 'group-hover:scale-110'}`}></i>
+                                            <i aria-hidden="true" className={`${item.icon} text-2xl transition-transform duration-300 ${isActive ? 'scale-110' : 'group-hover:scale-110'}`}></i>
                                         </div>
 
                                         {/* Label */}

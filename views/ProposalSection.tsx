@@ -253,8 +253,11 @@ const ProposalSection: React.FC = () => {
 
                     <div className="glass rounded-3xl mb-12 border border-slate-700/50 shadow-xl overflow-hidden transition-all duration-300">
                         {/* Selector Header / Toggle */}
-                        <div
-                            className="p-6 md:p-8 flex items-center justify-between cursor-pointer hover:bg-slate-800/50 transition-colors"
+                        <button
+                            type="button"
+                            aria-expanded={isSelectorOpen}
+                            aria-controls="proposal-location-controls"
+                            className="w-full p-6 md:p-8 flex items-center justify-between text-left cursor-pointer hover:bg-slate-800/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-400"
                             onClick={() => setIsSelectorOpen(!isSelectorOpen)}
                         >
                             <div>
@@ -269,10 +272,10 @@ const ProposalSection: React.FC = () => {
                             <div className={`w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center transition-transform duration-300 ${isSelectorOpen ? 'rotate-180' : ''}`}>
                                 <i className="ph-caret-down text-slate-400"></i>
                             </div>
-                        </div>
+                        </button>
 
                         {/* Collapsible Content */}
-                        <div className={`transition-all duration-500 ease-in-out ${isSelectorOpen ? 'max-h-[1000px] opacity-100 border-t border-slate-700/50' : 'max-h-0 opacity-0'}`}>
+                        <div id="proposal-location-controls" className={`transition-all duration-500 ease-in-out ${isSelectorOpen ? 'max-h-[1000px] opacity-100 border-t border-slate-700/50' : 'max-h-0 opacity-0'}`}>
                             <div className="p-6 md:p-8 pt-0 md:pt-6">
                                 {directory.status === 'loading' ? (
                                     <div className="flex justify-center items-center py-12">

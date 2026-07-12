@@ -6,6 +6,7 @@ interface VisionSectionProps {
 }
 
 const VisionSection: React.FC<VisionSectionProps> = ({ onNavigate }) => {
+    const statusLabel = import.meta.env.VITE_PRODUCT_STATUS_LABEL || 'LGU Digital Health Proposal';
     return (
         <section className="animate-fade-in min-h-screen flex flex-col justify-center items-center text-center p-4 sm:p-6 lg:p-8 relative overflow-hidden bg-slate-900">
 
@@ -28,7 +29,7 @@ const VisionSection: React.FC<VisionSectionProps> = ({ onNavigate }) => {
                         <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
                     </span>
                     <span className="text-xs font-bold text-slate-300 tracking-widest uppercase">
-                        System Ready for Deployment
+                        {statusLabel}
                     </span>
                 </div>
 
