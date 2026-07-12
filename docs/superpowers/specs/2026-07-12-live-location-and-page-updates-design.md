@@ -13,6 +13,7 @@ This change includes:
 - Honest loading, missing-data, permission, and network states with no fallback demographics.
 - Working primary calls to action and Vercel SPA routing.
 - A proposal outcome that can be shared, printed, or used to request a presentation.
+- Ephemeral PDF and Word generation for four formal LGU document templates.
 - Clear data-source and calculator-assumption disclosures.
 - Production dependency, performance, and accessibility improvements needed by the updated flow.
 
@@ -21,6 +22,7 @@ This change does not include:
 - Synthetic or cached demographic fallback records.
 - Automatic merging or deletion of duplicate geographic names.
 - Authentication, saved user accounts, payments, or a CRM integration.
+- Saved document drafts, document history, approval workflows, or electronic signatures.
 - A full redesign of the existing brand, visual language, or narrative content.
 
 ## Product Journey
@@ -32,7 +34,7 @@ The existing seven sections remain available through the persistent navigation. 
 3. Solution: the visitor can continue to impact or open the proposal builder.
 4. Impact: `Build Your Proposal` opens the proposal builder.
 5. Proposal: the visitor selects a live LGU location, reviews demographics, chooses coverage and assumptions, and receives calculated project results.
-6. Outcome: the visitor can copy a shareable proposal link, print/save the proposal as PDF, or request a presentation through a configurable contact link.
+6. Outcome: the visitor can copy a shareable proposal link, generate formal PDF or Word documents, or request a presentation through a configurable contact link.
 
 The application will not introduce a new marketing landing page or replace the current visual design.
 
@@ -142,6 +144,77 @@ After valid live demographics and calculator inputs are available, show an outco
 
 The application must not claim that copying or printing saves a server-side proposal.
 
+## Document Generation
+
+### Supported Templates
+
+The first release generates four documents:
+
+1. Full project proposal.
+2. Formal quotation.
+3. Letter of invitation for a presentation or partnership meeting.
+4. One-page executive summary.
+
+Each template supports PDF and editable Word (`.docx`) export. Generated documents are not uploaded, saved, versioned, or recoverable after the browser session ends.
+
+### Shared Document Model
+
+All templates and both renderers consume one typed `ProposalDocumentData` object. It contains:
+
+- Generation date and session-only reference code.
+- Selected live location ID and display hierarchy.
+- Dataset label and source date/version.
+- Coverage mode, beneficiary count, unit price, inclusions, and hardware count.
+- Project cost, comparison value, estimated savings, taxes, and applicable assumptions.
+- Recipient, recipient office, subject, signatory, signatory title, and optional introductory message.
+- Quotation validity period, inclusions, exclusions, and payment notes.
+- Optional proposed meeting date, venue, and contact details for the invitation.
+
+Proposal and demographic values are read-only within the document center and always originate from the current live record and calculator state. Document-only fields can be edited before export.
+
+### Document Center Flow
+
+1. `Generate Documents` becomes available only when a valid live location and complete calculation exist.
+2. The user selects one of the four templates.
+3. The app opens a document preview with template-relevant editable fields.
+4. Validation identifies missing required recipient, signatory, validity, or meeting information without erasing entered values.
+5. The user exports the preview as PDF or Word.
+6. Generation progress, failure, and retry states are shown in the preview.
+7. Closing the preview discards document-only values after a confirmation when unsaved edits exist.
+
+The interface must not imply that the document was saved, approved, signed, transmitted, or assigned an official procurement number.
+
+### Rendering Architecture
+
+- `documents/documentData.ts`: builds and validates `ProposalDocumentData` from live proposal state.
+- `documents/templates/`: template-neutral sections and template-specific content definitions.
+- `documents/renderers/pdf.ts`: creates a downloadable PDF with controlled page breaks, headers, footers, tables, and signature blocks.
+- `documents/renderers/docx.ts`: creates an editable `.docx` from the same document model.
+- `components/DocumentCenter.tsx`: template selection, field editing, preview, validation, and export commands.
+
+PDF and Word renderers must not recalculate financial or demographic values. They format the shared, already-calculated model. File generation occurs locally in the browser; no proposal data is sent to a document-generation service.
+
+### Template Requirements
+
+The full proposal includes the executive overview, LGU demographic context, proposed solution, inclusions, implementation schedule, financial summary, assumptions, and signature area.
+
+The quotation includes recipient and reference details, an itemized pricing table, taxes, totals, validity, inclusions, exclusions, payment notes, and signature area. It labels all amounts and assumptions clearly and does not present itself as approved or accepted.
+
+The invitation includes recipient, purpose, proposed meeting details, concise partnership context, requested response, contact details, and signatory.
+
+The executive summary fits on one page and includes the LGU, target population, offer, key inclusions, estimated project cost, estimated savings, rollout headline, data-source note, and next action.
+
+### File Naming And References
+
+File names use sanitized, deterministic values such as:
+
+```text
+SofiaTech_<DocumentType>_<LGU>_<YYYY-MM-DD>_<SessionReference>.pdf
+SofiaTech_<DocumentType>_<LGU>_<YYYY-MM-DD>_<SessionReference>.docx
+```
+
+The session reference helps distinguish exports but is explicitly labeled as a generated reference, not a saved record or official document number.
+
 ## Page And Navigation Updates
 
 - Replace empty navigation callbacks in `App.tsx` with React Router navigation.
@@ -188,6 +261,10 @@ The application must not claim that copying or printing saves a server-side prop
 - Direct loading and refresh work for every route on Vercel.
 - A shared proposal URL restores the selected live location.
 - Copy link, print, retry, and request-presentation actions work.
+- All four templates export successfully as PDF and Word.
+- Required document fields block export with clear, field-specific validation.
+- PDF and Word outputs contain the same live location, figures, assumptions, and generation reference.
+- Closing the document center does not persist document-only fields.
 
 ### Accessibility
 
@@ -213,4 +290,4 @@ The application must not claim that copying or printing saves a server-side prop
 
 ## Success Criteria
 
-The work is complete when a visitor can open any route directly, move through the pitch, choose any live Supabase location, calculate a transparent proposal, share or print that proposal, and recover honestly from live-data failures without seeing fabricated demographic information.
+The work is complete when a visitor can open any route directly, move through the pitch, choose any live Supabase location, calculate a transparent proposal, generate consistent PDF and Word proposal documents, share the proposal state, and recover honestly from live-data or document-generation failures without seeing fabricated demographic information.
