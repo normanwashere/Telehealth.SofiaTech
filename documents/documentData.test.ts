@@ -1,0 +1,60 @@
+import { describe, expect, it } from 'vitest';
+import type { ProposalSnapshot } from '../features/proposal/types';
+import {
+    buildProposalDocumentData,
+    createDocumentFileName,
+    validateDocumentData,
+} from './documentData';
+import { createSessionReference } from './reference';
+
+const snapshot: ProposalSnapshot = {
+    location: { locationId: 9, region: 'REGION VII', provinceCity: 'CEBU', municipalityDistrict: 'CEBU CITY' },
+    datasetLabel: 'COMELEC-derived voter demographic data',
+    planType: 'individual',
+    units: 50_000,
+    totalVoters: 100_000,
+    bundlePrice: 999,
+    includedHardwareSets: 56,
+    totalProjectCost: 49_950_000,
+    totalTraditionalValue: 660_000_000,
+    totalSavings: 610_050_000,
+    generatedAt: '2026-07-12T00:00:00.000Z',
+};
+
+describe('document data', () => {
+    it('generates a session-only reference with the expected format', () => {
+        const bytes = new Uint8Array([0, 1, 2, 3]);
+        expect(createSessionReference(new Date('2026-07-12T00:00:00Z'), () => bytes)).toMatch(/^ST-20260712-[A-Z0-9]{6}$/);
+    });
+
+    it('maps immutable proposal figures into the shared document model', () => {
+        const data = buildProposalDocumentData(snapshot, {
+            recipientName: 'Mayor Sample',
+            recipientOffice: 'Office of the Mayor',
+            signatoryName: 'Sofia Technology',
+            signatoryTitle: 'Authorized Representative',
+        }, new Date('2026-07-12T00:00:00Z'), 'ST-20260712-ABC123');
+
+        expect(data.financials.totalProjectCost).toBe(49_950_000);
+        expect(data.location.locationId).toBe(9);
+        expect(data.reference).toBe('ST-20260712-ABC123');
+    });
+
+    it('requires quotation validity and invitation meeting details', () => {
+        const data = buildProposalDocumentData(snapshot, {}, new Date(), 'ST-20260712-ABC123');
+
+        expect(validateDocumentData('quotation', data).map((error) => error.field)).toEqual(
+            expect.arrayContaining(['recipientName', 'signatoryName', 'quotationValidityDays']),
+        );
+        expect(validateDocumentData('invitation', data).map((error) => error.field)).toEqual(
+            expect.arrayContaining(['meetingPurpose', 'meetingDate', 'contactDetails']),
+        );
+    });
+
+    it('creates a sanitized deterministic file name', () => {
+        const data = buildProposalDocumentData(snapshot, {}, new Date('2026-07-12T00:00:00Z'), 'ST-20260712-ABC123');
+        expect(createDocumentFileName('executive-summary', data, 'docx')).toBe(
+            'SofiaTech_ExecutiveSummary_CEBU_CITY_2026-07-12_ST-20260712-ABC123.docx',
+        );
+    });
+});
