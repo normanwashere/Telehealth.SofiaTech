@@ -1,6 +1,7 @@
 import JSZip from 'jszip';
 import { describe, expect, it } from 'vitest';
 import { buildProposalDocumentData } from '../documentData';
+import { createLongDocumentFixture } from '../fixtures';
 import { renderDocumentDocx } from './docx';
 import type { ProposalSnapshot } from '../../features/proposal/types';
 
@@ -39,5 +40,16 @@ describe('DOCX renderer', () => {
         expect(stylesXml).toContain('Arial');
         expect(stylesXml).toContain('064E3B');
         expect(footerXml).toContain('Generated for discussion');
+    });
+
+    it('preserves long editable content in native Word XML', async () => {
+        const long = createLongDocumentFixture();
+        const blob = await renderDocumentDocx('quotation', long);
+        const zip = await JSZip.loadAsync(await blob.arrayBuffer());
+        const documentXml = await zip.file('word/document.xml')!.async('string');
+        expect(documentXml).toContain(long.fields.recipientOffice);
+        expect(documentXml).toContain(long.fields.inclusions);
+        expect(documentXml).toContain(long.fields.paymentNotes.slice(0, 120));
+        expect(documentXml).toContain(long.fields.signatoryTitle);
     });
 });

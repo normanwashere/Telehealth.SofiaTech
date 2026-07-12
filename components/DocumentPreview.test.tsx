@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { buildProposalDocumentData } from '../documents/documentData';
+import { createLongDocumentFixture } from '../documents/fixtures';
 import type { ProposalSnapshot } from '../features/proposal/types';
 import { DocumentPreview } from './DocumentPreview';
 
@@ -34,5 +35,13 @@ describe('DocumentPreview', () => {
 
         expect(screen.getByText('Estimated project total')).toBeInTheDocument();
         expect(screen.getByText('Optional manual acceptance')).toBeInTheDocument();
+    });
+
+    it('renders long editable content without dropping fields', () => {
+        const long = createLongDocumentFixture();
+        render(<DocumentPreview type="proposal" data={long} />);
+        expect(screen.getByText(long.fields.introductoryMessage.trim())).toBeInTheDocument();
+        expect(screen.getByText(long.fields.inclusions.trim())).toBeInTheDocument();
+        expect(screen.getByText(long.fields.signatoryTitle)).toBeInTheDocument();
     });
 });

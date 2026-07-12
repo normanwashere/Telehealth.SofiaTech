@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { isValidElement, type ReactNode } from 'react';
 import { buildProposalDocumentData } from '../documentData';
+import { createLongDocumentFixture } from '../fixtures';
 import { ProposalPdf, renderDocumentPdf } from './pdf';
 import type { ProposalSnapshot } from '../../features/proposal/types';
 
@@ -40,5 +41,13 @@ describe('PDF renderer', () => {
         expect(text).toContain(kicker);
         expect(text).toContain(content);
         expect(text).toContain('Generated for discussion');
+    });
+
+    it('preserves long editable content in the PDF tree', () => {
+        const long = createLongDocumentFixture();
+        const text = collectText(ProposalPdf({ type: 'proposal', data: long }));
+        expect(text).toContain(long.fields.introductoryMessage);
+        expect(text).toContain(long.fields.inclusions);
+        expect(text).toContain(long.fields.signatoryTitle);
     });
 });
