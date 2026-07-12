@@ -5,8 +5,7 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, PieC
 import Modal from '../components/Modal';
 import { useLocationDirectory } from '../hooks/useLocationDirectory';
 import { useLocationDemographics } from '../hooks/useLocationDemographics';
-
-type PlanType = 'individual' | 'family';
+import { calculateProposal, getDefaultUnits, PROPOSAL_ASSUMPTIONS, type PlanType } from '../features/proposal/calculator';
 
 const parseLocationId = (value: string | null) => {
     if (!value || !/^\d+$/.test(value)) return null;
@@ -70,7 +69,7 @@ const ProposalSection: React.FC = () => {
         if (!currentRecord) return;
         const totalVoters = Number(currentRecord['All Ages Both Sexes']) || 0;
         setPlanType('individual');
-        setUnits(Math.max(Math.round(totalVoters * 0.30), 1000));
+        setUnits(getDefaultUnits('individual', totalVoters));
         setPriceOverride(null);
     }, [demographicState.demographics]);
 
@@ -173,60 +172,30 @@ const ProposalSection: React.FC = () => {
     const SEX_COLORS = ['#3b82f6', '#ec4899'];
     const formatCurrency = (val: number) => `₱${Math.round(val).toLocaleString('en-PH')}`;
 
-    // --- Dynamic Pricing Logic ---
-    const calculateSuggestedPrice = (numUnits: number, type: PlanType) => {
-        if (type === 'individual') {
-            if (numUnits < 50000) return null;
-            if (numUnits <= 100000) return 999;
-            if (numUnits <= 150000) return 969;
-            if (numUnits <= 200000) return 929;
-            return 899;
-        } else {
-            // Family Plan Pricing
-            // Base assumes roughly 3.5x multiplier of individual for 5 pax value
-            if (numUnits < 5000) return null; // Lowered threshold for families to 5k
-            if (numUnits <= 20000) return 3499;
-            if (numUnits <= 30000) return 3299;
-            return 2999;
-        }
-    };
+    const totalVoters = currentRecord ? Number(currentRecord['All Ages Both Sexes']) || 0 : 0;
+    const calculation = calculateProposal({ planType, units, totalVoters, priceOverride });
+    const {
+        isCustomQuote,
+        bundlePrice,
+        dailyCost,
+        monthlyCost,
+        traditionalCostPerUnit,
+        includedHardwareSets,
+        estimatedHouseholds,
+    } = calculation;
+    const totalProjectCost = calculation.totalProjectCost ?? 0;
+    const totalTraditionalValue = calculation.totalTraditionalValue ?? 0;
+    const totalSavings = calculation.totalSavings ?? 0;
+    const visitsPerYear = planType === 'individual'
+        ? PROPOSAL_ASSUMPTIONS.individualVisitsPerYear
+        : PROPOSAL_ASSUMPTIONS.familyVisitsPerYear;
+    const annualConsultCost = visitsPerYear * PROPOSAL_ASSUMPTIONS.costPerConsult;
+    const annualTransportCost = visitsPerYear * PROPOSAL_ASSUMPTIONS.transportCostPerVisit;
+    const annualLostWages = visitsPerYear * PROPOSAL_ASSUMPTIONS.dailyWage;
+    const mobileDataCost = visitsPerYear * PROPOSAL_ASSUMPTIONS.mobileDataCostPerVisit;
 
-    const suggestedPrice = calculateSuggestedPrice(units, planType);
-    const isCustomQuote = suggestedPrice === null;
-    const bundlePrice = priceOverride !== null ? priceOverride : (suggestedPrice || (planType === 'individual' ? 999 : 3499));
-
-    // Pricing Bounds
     const minAllowedPrice = planType === 'individual' ? 899 : 2499;
     const maxAllowedPrice = planType === 'individual' ? 999 : 3999;
-
-    // Calculations
-    const dailyCost = bundlePrice / 365;
-    const monthlyCost = bundlePrice / 12;
-
-    // Traditional Costs Breakdown
-    // Traditional Costs Breakdown
-    const visitsPerYear = planType === 'individual' ? 12 : 60; // 12 for individual, 60 shared for family
-    const costPerConsult = 500;
-    const transportCostPerVisit = 150;
-    const dailyWage = 400; // Opportunity cost
-    const mobileDataCost = 50 * visitsPerYear;
-
-    const annualConsultCost = visitsPerYear * costPerConsult;
-    const annualTransportCost = visitsPerYear * transportCostPerVisit;
-    const annualLostWages = visitsPerYear * dailyWage;
-
-    const traditionalCostPerUnit = annualConsultCost + annualTransportCost + annualLostWages + mobileDataCost;
-
-    // Hardware Ratio: 1 kit per 900 subscriptions regardless of plan type
-    const hardwareDivisor = 900;
-    const includedHardwareSets = Math.ceil(units / hardwareDivisor);
-
-    const totalProjectCost = units * bundlePrice;
-    const totalTraditionalValue = units * traditionalCostPerUnit;
-    const totalSavings = totalTraditionalValue - totalProjectCost;
-
-    const totalVoters = currentRecord ? (currentRecord["All Ages Both Sexes"] as number) : 0;
-    const estimatedHouseholds = Math.round(totalVoters / 5); // Estimate 5 pax per household based on total pop (proxying voters as pop for simplicity or using a multiplier)
 
     const maxSliderValue = planType === 'individual' ? (totalVoters > 0 ? totalVoters : 500000) : (estimatedHouseholds > 0 ? estimatedHouseholds : 100000);
     const minSliderValue = planType === 'individual' ? 1000 : 200;
@@ -237,9 +206,9 @@ const ProposalSection: React.FC = () => {
         setPriceOverride(null);
         // Reset units to a sensible default for the new type
         if (type === 'family') {
-            setUnits(Math.round(estimatedHouseholds * 0.30) || 5000);
+            setUnits(getDefaultUnits('family', totalVoters));
         } else {
-            setUnits(Math.round(totalVoters * 0.30) || 50000);
+            setUnits(getDefaultUnits('individual', totalVoters));
         }
     };
 
