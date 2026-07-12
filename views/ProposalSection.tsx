@@ -726,7 +726,9 @@ const ProposalSection: React.FC = () => {
                                             <span className="text-3xl font-black text-white block leading-none">{units.toLocaleString()}</span>
                                             <span className="text-xs text-emerald-400 font-medium">
                                                 {planType === 'individual'
-                                                    ? `${(units / (totalVoters || 1) * 100).toFixed(1)}% of Voters`
+                                                    ? totalVoters > 0
+                                                        ? `${(units / totalVoters * 100).toFixed(1)}% of Voters`
+                                                        : 'Select an LGU to calculate coverage'
                                                     : `~${(units * 5).toLocaleString()} Lives Covered`
                                                 }
                                             </span>

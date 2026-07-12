@@ -119,7 +119,12 @@ export function DocumentCenter({
                             <label className="block text-sm text-slate-300">Recipient office<input className={fieldClass} value={fields.recipientOffice} onChange={(event) => updateField('recipientOffice', event.target.value)} /></label>
                             <label className="block text-sm text-slate-300">Signatory name<input className={fieldClass} value={fields.signatoryName} onChange={(event) => updateField('signatoryName', event.target.value)} /></label>
                             <label className="block text-sm text-slate-300">Signatory title<input className={fieldClass} value={fields.signatoryTitle} onChange={(event) => updateField('signatoryTitle', event.target.value)} /></label>
-                            {type === 'quotation' && <label className="block text-sm text-slate-300">Quotation validity in days<input inputMode="numeric" className={fieldClass} value={fields.quotationValidityDays} onChange={(event) => updateField('quotationValidityDays', event.target.value)} /></label>}
+                            {type === 'quotation' && <>
+                                <label className="block text-sm text-slate-300">Quotation validity in days<input inputMode="numeric" className={fieldClass} value={fields.quotationValidityDays} onChange={(event) => updateField('quotationValidityDays', event.target.value)} /></label>
+                                <label className="block text-sm text-slate-300">Inclusions<textarea rows={3} className={fieldClass} value={fields.inclusions} onChange={(event) => updateField('inclusions', event.target.value)} /></label>
+                                <label className="block text-sm text-slate-300">Exclusions<textarea rows={3} className={fieldClass} value={fields.exclusions} onChange={(event) => updateField('exclusions', event.target.value)} /></label>
+                                <label className="block text-sm text-slate-300">Payment notes<textarea rows={3} className={fieldClass} value={fields.paymentNotes} onChange={(event) => updateField('paymentNotes', event.target.value)} /></label>
+                            </>}
                             {type === 'invitation' && <>
                                 <label className="block text-sm text-slate-300">Meeting purpose<input className={fieldClass} value={fields.meetingPurpose} onChange={(event) => updateField('meetingPurpose', event.target.value)} /></label>
                                 <label className="block text-sm text-slate-300">Proposed meeting date<input type="date" className={fieldClass} value={fields.meetingDate} onChange={(event) => updateField('meetingDate', event.target.value)} /></label>

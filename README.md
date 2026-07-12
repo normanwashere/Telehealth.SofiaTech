@@ -1,20 +1,51 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# SofiaTech LGU Digital Health Proposal
 
-# Run and deploy your AI Studio app
+A React and Vite proposal application for exploring live Philippine location data, calculating an LGU telehealth package, and generating proposal documents locally.
 
-This contains everything you need to run your app locally.
+## Features
 
-View your app in AI Studio: https://ai.studio/apps/drive/1HXjplOQdrxnWqn9ghGwU425pTRfd1MDn
+- Live-only Supabase location directory and demographics
+- Shareable proposal URLs using the selected location ID
+- Proposal, quotation, invitation, and executive summary templates
+- PDF and editable Word export generated in the browser
+- No document persistence or server-side document storage
 
-## Run Locally
+## Local Setup
 
-**Prerequisites:**  Node.js
-
+**Prerequisite:** Node.js 20 or newer
 
 1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+
+   ```bash
+   npm install
+   ```
+
+2. Copy `.env.example` to `.env.local` and provide the public Supabase values:
+
+   ```env
+   VITE_SUPABASE_URL=https://your-project.supabase.co
+   VITE_SUPABASE_PUBLISHABLE_KEY=your-public-anon-key
+   ```
+
+3. Start the app:
+
+   ```bash
+   npm run dev
+   ```
+
+There is intentionally no bundled or cached location fallback. A missing configuration or unavailable live database is shown to the user as an error.
+
+## Database
+
+Apply the SQL migrations in `supabase/migrations` in filename order. The public client reads the `v_location_directory` view; row-level security allows public reads and denies public writes to the source table.
+
+Run `supabase/tests/live_location_directory.sql` in the Supabase SQL editor after migration to verify row counts, identifiers, and read policies.
+
+## Verification
+
+```bash
+npm test
+npm run build
+```
+
+Generated documents are downloaded directly from the current browser session. They are not saved, approved, signed, or assigned an official procurement number by the application.

@@ -38,6 +38,9 @@ describe('DocumentCenter', () => {
         render(<DocumentCenter isOpen snapshot={snapshot} onClose={vi.fn()} />);
         fireEvent.click(screen.getByRole('tab', { name: 'Quotation' }));
         expect(screen.getByLabelText('Quotation validity in days')).toBeInTheDocument();
+        expect(screen.getByLabelText('Inclusions')).toBeInTheDocument();
+        expect(screen.getByLabelText('Exclusions')).toBeInTheDocument();
+        expect(screen.getByLabelText('Payment notes')).toBeInTheDocument();
         fireEvent.click(screen.getByRole('tab', { name: 'Invitation' }));
         expect(screen.getByLabelText('Meeting purpose')).toBeInTheDocument();
         expect(screen.getByLabelText('Proposed meeting date')).toBeInTheDocument();

@@ -75,6 +75,8 @@ describe('ProposalSection live location selection', () => {
         expect(screen.getByLabelText('Province/City')).toBeDisabled();
         expect(screen.getByLabelText('Municipality/District')).toBeDisabled();
         expect(screen.getByText(/live COMELEC-derived voter demographic data/i)).toBeInTheDocument();
+        expect(screen.getByText('Select an LGU to calculate coverage')).toBeInTheDocument();
+        expect(screen.queryByText(/5000000\.0% of Voters/)).not.toBeInTheDocument();
     });
 
     it('restores a valid location ID and preserves duplicate display records', async () => {
