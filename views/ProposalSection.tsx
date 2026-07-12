@@ -1,26 +1,27 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { CONFIG } from '../constants';
-import { LguData, ProposalState } from '../types';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell, Tooltip as PieTooltip } from 'recharts';
-import { supabase } from '../services/supabase';
 import Modal from '../components/Modal';
-
-interface ProposalSectionProps {
-    activeLgu: LguData | null;
-    onLguChange: (province: string, municipality: string) => void;
-}
+import { useLocationDirectory } from '../hooks/useLocationDirectory';
+import { useLocationDemographics } from '../hooks/useLocationDemographics';
 
 type PlanType = 'individual' | 'family';
 
-const ProposalSection: React.FC<ProposalSectionProps> = ({ activeLgu, onLguChange }) => {
-    // Database Data State
-    const [fullData, setFullData] = useState<LguData[]>([]);
-    const [loading, setLoading] = useState(true);
+const parseLocationId = (value: string | null) => {
+    if (!value || !/^\d+$/.test(value)) return null;
+    const parsed = Number(value);
+    return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null;
+};
 
-    // Dropdown Selection State
+const ProposalSection: React.FC = () => {
+    const [searchParams, setSearchParams] = useSearchParams();
+    const requestedLocationId = parseLocationId(searchParams.get('location'));
+    const directory = useLocationDirectory();
     const [selectedRegion, setSelectedRegion] = useState<string>('');
     const [selectedProvince, setSelectedProvince] = useState<string>('');
-    const [selectedMunicipality, setSelectedMunicipality] = useState<string>('');
+    const [selectedLocationId, setSelectedLocationId] = useState<number | null>(null);
+    const demographicState = useLocationDemographics(selectedLocationId);
 
     // Plan State
     const [planType, setPlanType] = useState<PlanType>('individual');
@@ -37,109 +38,59 @@ const ProposalSection: React.FC<ProposalSectionProps> = ({ activeLgu, onLguChang
     // Collapsible Selector State
     const [isSelectorOpen, setIsSelectorOpen] = useState(true);
 
-    // 1. Fetch Data on Mount
-    useEffect(() => {
-        const fetchData = async () => {
-            setLoading(true);
-            const { data, error } = await supabase
-                .from('CompleteComelecData2025')
-                .select('*');
-
-            if (error) {
-                console.error('Error fetching data:', error);
-            } else if (data) {
-                setFullData(data as unknown as LguData[]);
-                // Default Selection logic after load
-                const initialRegion = "NATIONAL CAPITAL REGION";
-                const regionExists = data.some(r => r.Region === initialRegion);
-                if (regionExists) {
-                    setSelectedRegion(initialRegion);
-                }
-            }
-            setLoading(false);
-        };
-        fetchData();
-    }, []);
-
-    // 2. Derive Dropdown Options based on Selections
-    const regions = useMemo(() => {
-        return [...new Set(fullData.map(d => String(d.Region)).filter(Boolean))].sort();
-    }, [fullData]);
-
-    const provinces = useMemo(() => {
-        if (!selectedRegion) return [];
-        return [...new Set(fullData
-            .filter(d => String(d.Region) === selectedRegion)
-            .map(d => String(d['Province/City']))
-            .filter(Boolean)
-        )].sort();
-    }, [fullData, selectedRegion]);
-
-    const municipalities = useMemo(() => {
-        if (!selectedRegion || !selectedProvince) return [];
-        let cities = [...new Set(fullData
-            .filter(d => String(d.Region) === selectedRegion && String(d['Province/City']) === selectedProvince)
-            .map(d => String(d['City/Municipality/District']))
-            .filter(Boolean)
-        )].sort();
-
-        // Handle cases where the Province/City itself is the lowest level (e.g. HUCs like Quezon City)
-        if (cities.length === 0) {
-            const hasDirectRecord = fullData.some(d => String(d.Region) === selectedRegion && String(d['Province/City']) === selectedProvince);
-            if (hasDirectRecord) cities = [selectedProvince];
-        }
-        return cities;
-    }, [fullData, selectedRegion, selectedProvince]);
-
-    // 3. Handle Changes
-    useEffect(() => {
-        if (selectedProvince && !provinces.includes(selectedProvince) && provinces.length > 0) {
-            setSelectedProvince(provinces[0]);
-        } else if (provinces.length > 0 && !selectedProvince) {
-            setSelectedProvince(provinces[0]);
-        }
-    }, [provinces, selectedProvince]);
+    const provinces = useMemo(
+        () => selectedRegion ? directory.provincesFor(selectedRegion) : [],
+        [directory.provincesFor, selectedRegion],
+    );
+    const locations = useMemo(
+        () => selectedRegion && selectedProvince ? directory.locationsFor(selectedRegion, selectedProvince) : [],
+        [directory.locationsFor, selectedProvince, selectedRegion],
+    );
+    const selectedLocation = useMemo(
+        () => directory.entries.find((entry) => entry.locationId === selectedLocationId) ?? null,
+        [directory.entries, selectedLocationId],
+    );
 
     useEffect(() => {
-        if (selectedMunicipality && !municipalities.includes(selectedMunicipality) && municipalities.length > 0) {
-            setSelectedMunicipality(municipalities[0]);
-        } else if (municipalities.length > 0 && !selectedMunicipality) {
-            setSelectedMunicipality(municipalities[0]);
+        if (directory.status !== 'success' || requestedLocationId === null) return;
+        const match = directory.entries.find((entry) => entry.locationId === requestedLocationId);
+        if (!match) {
+            const next = new URLSearchParams(searchParams);
+            next.delete('location');
+            setSearchParams(next, { replace: true });
+            return;
         }
-    }, [municipalities, selectedMunicipality]);
+        setSelectedRegion(match.region);
+        setSelectedProvince(match.provinceCity);
+        setSelectedLocationId(match.locationId);
+    }, [directory.entries, directory.status, requestedLocationId, searchParams, setSearchParams]);
 
-    // 4. Update Active LGU and Reset Defaults
     useEffect(() => {
-        if (selectedRegion && selectedProvince && selectedMunicipality) {
-            const match = fullData.find(d =>
-                String(d.Region) === selectedRegion &&
-                String(d['Province/City']) === selectedProvince &&
-                (String(d['City/Municipality/District']) === selectedMunicipality || (!d['City/Municipality/District'] && String(d['Province/City']) === selectedMunicipality))
-            );
+        const currentRecord = demographicState.demographics;
+        if (!currentRecord) return;
+        const totalVoters = Number(currentRecord['All Ages Both Sexes']) || 0;
+        setPlanType('individual');
+        setUnits(Math.max(Math.round(totalVoters * 0.30), 1000));
+        setPriceOverride(null);
+    }, [demographicState.demographics]);
 
-            if (match) {
-                onLguChange(selectedProvince, selectedMunicipality);
-                const totalVoters = match["All Ages Both Sexes"] || 0;
+    const currentRecord = demographicState.demographics;
+    const selectedMunicipality = selectedLocation?.municipalityDistrict ?? '';
 
-                // Reset to Individual plan by default on LGU change
-                setPlanType('individual');
+    const clearLocationParam = () => {
+        const next = new URLSearchParams(searchParams);
+        next.delete('location');
+        setSearchParams(next, { replace: true });
+    };
 
-                // Default to 30% of total voters for individual
-                const defaultUnits = Math.round(totalVoters * 0.30);
-                setUnits(defaultUnits > 0 ? defaultUnits : 1000);
-                setPriceOverride(null);
-            }
-        }
-    }, [selectedRegion, selectedProvince, selectedMunicipality, fullData, onLguChange]);
-
-    // Re-find the active record for rendering to ensure sync
-    const currentRecord = useMemo(() => {
-        return fullData.find(d =>
-            String(d.Region) === selectedRegion &&
-            String(d['Province/City']) === selectedProvince &&
-            (String(d['City/Municipality/District']) === selectedMunicipality || (!d['City/Municipality/District'] && String(d['Province/City']) === selectedMunicipality))
-        ) || null;
-    }, [fullData, selectedRegion, selectedProvince, selectedMunicipality]);
+    const handleLocationChange = (value: string) => {
+        const nextId = parseLocationId(value);
+        setSelectedLocationId(nextId);
+        const next = new URLSearchParams(searchParams);
+        if (nextId === null) next.delete('location');
+        else next.set('location', String(nextId));
+        setSearchParams(next, { replace: true });
+    };
 
 
     // Dynamic Chart Data Processing
@@ -307,7 +258,7 @@ const ProposalSection: React.FC<ProposalSectionProps> = ({ activeLgu, onLguChang
                             Target <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400">Demographics</span>
                         </h2>
                         <p className="text-lg md:text-xl text-slate-300 max-w-2xl mx-auto font-light">
-                            Data-driven insights for {selectedMunicipality || 'your LGU'}, powered by the latest Comelec census data.
+                            Data-driven insights for {selectedMunicipality || 'your LGU'}, powered by live COMELEC-derived voter demographic data.
                         </p>
                     </div>
 
@@ -334,53 +285,72 @@ const ProposalSection: React.FC<ProposalSectionProps> = ({ activeLgu, onLguChang
                         {/* Collapsible Content */}
                         <div className={`transition-all duration-500 ease-in-out ${isSelectorOpen ? 'max-h-[1000px] opacity-100 border-t border-slate-700/50' : 'max-h-0 opacity-0'}`}>
                             <div className="p-6 md:p-8 pt-0 md:pt-6">
-                                {loading ? (
+                                {directory.status === 'loading' ? (
                                     <div className="flex justify-center items-center py-12">
                                         <i className="ph-spinner animate-spin text-3xl text-emerald-400"></i>
-                                        <span className="ml-3 text-slate-400 font-medium">Syncing with National Database...</span>
+                                        <span className="ml-3 text-slate-400 font-medium">Loading live locations...</span>
+                                    </div>
+                                ) : directory.status === 'error' ? (
+                                    <div className="py-10 text-center" role="alert">
+                                        <p className="text-slate-200 font-semibold">Live location data could not be loaded.</p>
+                                        <button type="button" onClick={directory.retry} className="mt-4 px-5 py-2 rounded-lg bg-emerald-500 text-slate-950 font-bold">Retry</button>
                                     </div>
                                 ) : (
                                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
                                         <div className="space-y-2">
-                                            <label className="text-xs font-bold text-slate-400 uppercase tracking-widest pl-1">Region</label>
+                                            <label htmlFor="proposal-region" className="text-xs font-bold text-slate-400 uppercase tracking-widest pl-1">Region</label>
                                             <div className="relative">
                                                 <select
+                                                    id="proposal-region"
                                                     value={selectedRegion}
-                                                    onChange={(e) => { setSelectedRegion(e.target.value); setSelectedProvince(''); setSelectedMunicipality(''); }}
+                                                    onChange={(e) => {
+                                                        setSelectedRegion(e.target.value);
+                                                        setSelectedProvince('');
+                                                        setSelectedLocationId(null);
+                                                        clearLocationParam();
+                                                    }}
                                                     className="appearance-none block w-full bg-slate-900/50 border border-slate-700 text-white py-4 px-5 rounded-xl focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 outline-none transition-all font-medium cursor-pointer hover:bg-slate-800"
                                                 >
-                                                    <option value="" disabled>Select Region</option>
-                                                    {regions.map(r => <option key={r} value={r}>{r}</option>)}
+                                                    <option value="">Select Region</option>
+                                                    {directory.regions.map(r => <option key={r} value={r}>{r}</option>)}
                                                 </select>
                                                 <i className="ph-caret-down absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"></i>
                                             </div>
                                         </div>
                                         <div className="space-y-2">
-                                            <label className="text-xs font-bold text-slate-400 uppercase tracking-widest pl-1">Province/City</label>
+                                            <label htmlFor="proposal-province" className="text-xs font-bold text-slate-400 uppercase tracking-widest pl-1">Province/City</label>
                                             <div className="relative">
                                                 <select
+                                                    id="proposal-province"
                                                     value={selectedProvince}
-                                                    onChange={(e) => { setSelectedProvince(e.target.value); setSelectedMunicipality(''); }}
+                                                    onChange={(e) => {
+                                                        setSelectedProvince(e.target.value);
+                                                        setSelectedLocationId(null);
+                                                        clearLocationParam();
+                                                    }}
                                                     className="appearance-none block w-full bg-slate-900/50 border border-slate-700 text-white py-4 px-5 rounded-xl focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 outline-none transition-all font-medium cursor-pointer hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed"
                                                     disabled={!selectedRegion}
                                                 >
-                                                    <option value="" disabled>Select Province</option>
+                                                    <option value="">Select Province</option>
                                                     {provinces.map(p => <option key={p} value={p}>{p}</option>)}
                                                 </select>
                                                 <i className="ph-caret-down absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"></i>
                                             </div>
                                         </div>
                                         <div className="space-y-2">
-                                            <label className="text-xs font-bold text-slate-400 uppercase tracking-widest pl-1">Municipality</label>
+                                            <label htmlFor="proposal-location" className="text-xs font-bold text-slate-400 uppercase tracking-widest pl-1">Municipality/District</label>
                                             <div className="relative">
                                                 <select
-                                                    value={selectedMunicipality}
-                                                    onChange={(e) => setSelectedMunicipality(e.target.value)}
+                                                    id="proposal-location"
+                                                    value={selectedLocationId ?? ''}
+                                                    onChange={(e) => handleLocationChange(e.target.value)}
                                                     className="appearance-none block w-full bg-slate-900/50 border border-slate-700 text-white py-4 px-5 rounded-xl focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500 outline-none transition-all font-medium cursor-pointer hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed"
                                                     disabled={!selectedProvince}
                                                 >
-                                                    <option value="" disabled>Select Municipality</option>
-                                                    {municipalities.map(m => <option key={m} value={m}>{m}</option>)}
+                                                    <option value="">Select Municipality/District</option>
+                                                    {locations.map((location) => (
+                                                        <option key={location.locationId} value={location.locationId}>{location.municipalityDistrict}</option>
+                                                    ))}
                                                 </select>
                                                 <i className="ph-caret-down absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"></i>
                                             </div>
@@ -390,6 +360,13 @@ const ProposalSection: React.FC<ProposalSectionProps> = ({ activeLgu, onLguChang
                             </div>
                         </div>
                     </div>
+
+                    {demographicState.status === 'error' && (
+                        <div className="mb-8 rounded-xl border border-amber-500/30 bg-amber-950/30 p-5 text-center" role="alert">
+                            <p className="text-amber-100">No live demographic record is available for this location.</p>
+                            <button type="button" onClick={demographicState.retry} className="mt-3 text-sm font-bold text-amber-300 underline underline-offset-4">Retry live data</button>
+                        </div>
+                    )}
 
                     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                         <div className="glass p-6 rounded-3xl border border-slate-700/50 flex flex-col min-h-[300px] md:min-h-[450px] relative overflow-hidden group">
