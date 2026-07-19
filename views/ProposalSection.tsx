@@ -9,6 +9,7 @@ import { calculateProposal, getDefaultUnits, PROPOSAL_ASSUMPTIONS, type PlanType
 import { ProposalOutcome } from '../features/proposal/ProposalOutcome';
 import type { ProposalSnapshot } from '../features/proposal/types';
 import { DocumentCenter } from '../components/DocumentCenter';
+import { ProjectCalculator } from '../features/proposal/ProjectCalculator';
 
 const parseLocationId = (value: string | null) => {
     if (!value || !/^\d+$/.test(value)) return null;
@@ -174,8 +175,6 @@ const ProposalSection: React.FC = () => {
 
     const COLORS = ['#14b8a6', '#f97316', '#8b5cf6', '#f59e0b'];
     const SEX_COLORS = ['#3b82f6', '#ec4899'];
-    const formatCurrency = (val: number) => `₱${Math.round(val).toLocaleString('en-PH')}`;
-
     const totalVoters = currentRecord ? Number(currentRecord['All Ages Both Sexes']) || 0 : 0;
     const calculation = calculateProposal({ planType, units, totalVoters, priceOverride });
     const {
@@ -185,7 +184,6 @@ const ProposalSection: React.FC = () => {
         monthlyCost,
         traditionalCostPerUnit,
         includedHardwareSets,
-        estimatedHouseholds,
     } = calculation;
     const totalProjectCost = calculation.totalProjectCost ?? 0;
     const totalTraditionalValue = calculation.totalTraditionalValue ?? 0;
@@ -213,12 +211,6 @@ const ProposalSection: React.FC = () => {
             generatedAt: new Date().toISOString(),
         };
     }, [bundlePrice, currentRecord, includedHardwareSets, isCustomQuote, planType, selectedLocation, totalProjectCost, totalSavings, totalTraditionalValue, totalVoters, units]);
-
-    const minAllowedPrice = planType === 'individual' ? 899 : 2499;
-    const maxAllowedPrice = planType === 'individual' ? 999 : 3999;
-
-    const maxSliderValue = planType === 'individual' ? (totalVoters > 0 ? totalVoters : 500000) : (estimatedHouseholds > 0 ? estimatedHouseholds : 100000);
-    const minSliderValue = planType === 'individual' ? 1000 : 200;
 
     // Handle Plan Toggle
     const togglePlan = (type: PlanType) => {
@@ -698,142 +690,30 @@ const ProposalSection: React.FC = () => {
                         </div>
                     </div>
 
-                    {/* PROJECT CALCULATOR - COMMAND CENTER STYLE */}
-                    <div className="mt-12 glass-strong border border-emerald-500/30 rounded-3xl p-8 md:p-12 shadow-2xl relative overflow-hidden">
-                        <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-emerald-500/5 rounded-full blur-3xl translate-x-1/3 -translate-y-1/3 pointer-events-none"></div>
-
-                        <div className="flex items-center gap-4 mb-10 relative z-10">
-                            <div className="w-14 h-14 rounded-2xl bg-emerald-500 text-slate-900 flex items-center justify-center shadow-lg shadow-emerald-500/20">
-                                <i className="ph ph-calculator text-3xl font-bold"></i>
-                            </div>
-                            <div>
-                                <h3 className="text-2xl font-black text-white">Project Calculator</h3>
-                                <p className="text-slate-400 text-sm">Estimate costs and ROI for your rollout.</p>
-                            </div>
-                        </div>
-
-                        <div className="flex flex-col gap-12 relative z-10">
-
-                            {/* ROW 1: INPUTS */}
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-20 items-start">
-                                {/* Units Slider */}
-                                <div>
-                                    <div className="flex justify-between items-end mb-4">
-                                        <label className="text-slate-300 text-sm font-bold uppercase tracking-widest">
-                                            {planType === 'individual' ? 'Beneficiaries' : 'Households'}
-                                        </label>
-                                        <div className="text-right">
-                                            <span className="text-3xl font-black text-white block leading-none">{units.toLocaleString()}</span>
-                                            <span className="text-xs text-emerald-400 font-medium">
-                                                {planType === 'individual'
-                                                    ? totalVoters > 0
-                                                        ? `${(units / totalVoters * 100).toFixed(1)}% of Voters`
-                                                        : 'Select an LGU to calculate coverage'
-                                                    : `~${(units * 5).toLocaleString()} Lives Covered`
-                                                }
-                                            </span>
-                                        </div>
-                                    </div>
-                                    <div className="h-12 flex items-center">
-                                        <input
-                                            type="range" min={minSliderValue} max={maxSliderValue} step="100"
-                                            value={units}
-                                            onChange={(e) => {
-                                                const newVal = parseInt(e.target.value);
-                                                setUnits(newVal);
-                                            }}
-                                            className="w-full"
-                                        />
-                                    </div>
-                                    <div className="mt-4 p-4 rounded-xl bg-slate-900/50 border border-slate-700/50 flex items-center gap-3">
-                                        <i className="ph ph-info text-emerald-400"></i>
-                                        <p className="text-xs text-slate-400">
-                                            Includes <span className="text-white font-bold">{includedHardwareSets}</span> sets of hardware
-                                            (1 per 900 {planType === 'individual' ? 'beneficiaries' : 'households'}).
-                                        </p>
-                                    </div>
-                                </div>
-
-                                {/* Price Slider/Input */}
-                                <div>
-                                    <div className="flex justify-between items-end mb-4">
-                                        <div className="flex flex-col">
-                                            <label className="text-slate-300 text-sm font-bold uppercase tracking-widest">
-                                                {planType === 'individual' ? 'Unit Price' : 'Family Bundle Price'}
-                                            </label>
-                                            {priceOverride !== null && (
-                                                <button
-                                                    onClick={() => setPriceOverride(null)}
-                                                    className="text-xs text-amber-400 hover:text-amber-300 uppercase font-bold tracking-wider mt-1 text-left"
-                                                >
-                                                    Reset to Tier
-                                                </button>
-                                            )}
-                                        </div>
-                                        <div className="text-right">
-                                            <span className={`text-3xl font-black block leading-none ${isCustomQuote ? 'text-amber-400' : 'text-emerald-400'}`}>
-                                                {isCustomQuote ? "Custom" : `₱${bundlePrice.toLocaleString()}`}
-                                            </span>
-                                            <span className="text-xs text-slate-500 font-medium">Per {planType === 'individual' ? 'Person' : 'Family'} / Year</span>
-                                        </div>
-                                    </div>
-                                    <div className="h-12 flex items-center">
-                                        <input
-                                            type="range"
-                                            min={minAllowedPrice}
-                                            max={maxAllowedPrice}
-                                            step="1"
-                                            value={bundlePrice}
-                                            onChange={(e) => setPriceOverride(parseInt(e.target.value))}
-                                            className={`w-full ${isCustomQuote ? 'opacity-30 cursor-not-allowed' : ''}`}
-                                            disabled={isCustomQuote}
-                                        />
-                                    </div>
-                                    <div className="mt-4">
-                                        {isCustomQuote ? (
-                                            <p className="text-xs text-amber-400 font-medium bg-amber-900/20 p-2 rounded-lg border border-amber-500/20 inline-block">
-                                                * Volume below {planType === 'individual' ? '50k' : '5k'} requires custom quotation.
-                                            </p>
-                                        ) : (
-                                            <p className="text-xs text-slate-500">Tiered pricing applied based on volume.</p>
-                                        )}
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* ROW 2: STATS */}
-                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-                                <div className={`bg-slate-950 p-6 rounded-2xl border border-slate-800 text-center flex flex-col justify-center shadow-inner ${isCustomQuote ? 'opacity-50' : ''}`}>
-                                    <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mb-3">Total Project Cost</p>
-                                    <p className="text-2xl md:text-3xl font-black text-white tracking-tight">
-                                        {isCustomQuote ? "—" : formatCurrency(totalProjectCost)}
-                                    </p>
-                                </div>
-                                <div className={`bg-slate-950 p-6 rounded-2xl border border-slate-800 text-center relative overflow-hidden flex flex-col justify-center shadow-inner group ${isCustomQuote ? 'opacity-50' : ''}`}>
-                                    <p className="text-[10px] text-red-400/70 font-bold uppercase tracking-widest mb-3">Traditional Value</p>
-                                    <p className="text-2xl md:text-3xl font-black text-red-400/80 tracking-tight group-hover:text-red-400 transition-colors">
-                                        {isCustomQuote ? "—" : formatCurrency(totalTraditionalValue)}
-                                    </p>
-                                </div>
-                                <div className={`bg-gradient-to-br from-amber-500/20 to-orange-600/20 p-6 rounded-2xl border border-amber-500/30 text-center relative overflow-hidden flex flex-col justify-center shadow-lg group ${isCustomQuote ? 'opacity-50' : ''}`}>
-                                    <div className="absolute top-0 right-0 p-3 opacity-20 group-hover:opacity-40 transition-opacity transform group-hover:scale-110 duration-500">
-                                        <i className="ph ph-trend-up text-5xl text-amber-400"></i>
-                                    </div>
-                                    <p className="text-[10px] text-amber-300 font-bold uppercase tracking-widest mb-3">Total Savings Generated</p>
-                                    <p className={`text-2xl md:text-4xl font-black text-amber-400 tracking-tight drop-shadow-sm ${!isCustomQuote ? 'animate-pulse' : ''}`}>
-                                        {isCustomQuote ? "—" : formatCurrency(totalSavings)}
-                                    </p>
-                                </div>
-                            </div>
-
-                        </div>
-                    </div>
+                    <ProjectCalculator
+                        planType={planType}
+                        units={units}
+                        totalVoters={totalVoters}
+                        priceOverride={priceOverride}
+                        calculation={calculation}
+                        onUnitsChange={setUnits}
+                        onPriceOverrideChange={setPriceOverride}
+                    />
                 </div>
 
                 {/* --- DETAILED MODALS --- */}
 
                 {/* 1. Video Consults Modal */}
-                <ProposalOutcome snapshot={proposalSnapshot} onGenerateDocuments={setDocumentSnapshot} />
+                <ProposalOutcome
+                    snapshot={proposalSnapshot}
+                    customQuote={selectedLocation && currentRecord && isCustomQuote ? {
+                        location: selectedLocation,
+                        planType,
+                        units,
+                        threshold: planType === 'individual' ? 50_000 : 5_000,
+                    } : null}
+                    onGenerateDocuments={setDocumentSnapshot}
+                />
 
                 <Modal isOpen={activeDetailModal === 'consults'} onClose={() => setActiveDetailModal(null)} title="Video Consultations" colorClass="text-emerald-400">
                     <div className="space-y-6 mt-4">

@@ -27,9 +27,34 @@ describe('ProposalOutcome', () => {
         expect(screen.queryByRole('heading', { name: 'Proposal Ready' })).not.toBeInTheDocument();
     });
 
+    it('keeps the decision package visible for a custom quotation', () => {
+        render(
+            <ProposalOutcome
+                snapshot={null}
+                customQuote={{
+                    location: snapshot.location,
+                    planType: 'individual',
+                    units: 30_000,
+                    threshold: 50_000,
+                }}
+                onGenerateDocuments={vi.fn()}
+            />,
+        );
+
+        const heading = screen.getByRole('heading', { name: 'Custom quotation required' });
+        expect(heading).toBeInTheDocument();
+        expect(heading.closest('section')).toHaveClass('min-h-[560px]');
+        expect(screen.getByText('30,000 beneficiaries')).toBeInTheDocument();
+        expect(screen.getByText(/standard pricing begins at 50,000 beneficiaries/i)).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Request Presentation' })).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Generate Documents' })).not.toBeInTheDocument();
+    });
+
     it('shows transparent figures and document action', () => {
         render(<ProposalOutcome snapshot={snapshot} onGenerateDocuments={vi.fn()} />);
-        expect(screen.getByRole('heading', { name: 'Proposal Ready' })).toBeInTheDocument();
+        const heading = screen.getByRole('heading', { name: 'Proposal Ready' });
+        expect(heading).toBeInTheDocument();
+        expect(heading.closest('section')).toHaveClass('min-h-[560px]');
         expect(screen.getByText('₱49,950,000')).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Generate Documents' })).toBeEnabled();
         expect(screen.getByText(/Financial figures are estimates/i)).toBeInTheDocument();
