@@ -25,6 +25,10 @@ export const EMPTY_DOCUMENT_FIELDS: DocumentFields = {
     contactDetails: '',
 };
 
+export function createInitialDocumentFields(defaults: Partial<DocumentFields> = {}): DocumentFields {
+    return { ...EMPTY_DOCUMENT_FIELDS, ...defaults };
+}
+
 export function buildProposalDocumentData(
     snapshot: ProposalSnapshot,
     fields: Partial<DocumentFields>,
@@ -78,6 +82,15 @@ export function validateDocumentData(type: DocumentType, data: ProposalDocumentD
     return errors;
 }
 
+export function validateDocumentPackage(data: ProposalDocumentData): DocumentValidationError[] {
+    const documentTypes: DocumentType[] = ['proposal', 'quotation', 'invitation', 'executive-summary'];
+    const unique = new Map<string, DocumentValidationError>();
+    documentTypes.flatMap((documentType) => validateDocumentData(documentType, data)).forEach((error) => {
+        unique.set(`${error.field}:${error.message}`, error);
+    });
+    return Array.from(unique.values());
+}
+
 const typeNames: Record<DocumentType, string> = {
     proposal: 'Proposal',
     quotation: 'Quotation',
@@ -98,4 +111,9 @@ export function createDocumentFileName(
 ) {
     const location = sanitizePart(data.location.municipalityDistrict) || `LOCATION_${data.location.locationId}`;
     return `SofiaTech_${typeNames[type]}_${location}_${data.generatedDate}_${data.reference}.${format}`;
+}
+
+export function createDocumentPackageFileName(data: ProposalDocumentData) {
+    const location = sanitizePart(data.location.municipalityDistrict) || `LOCATION_${data.location.locationId}`;
+    return `SofiaTech_CompletePackage_${location}_${data.generatedDate}_${data.reference}.zip`;
 }

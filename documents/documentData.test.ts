@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import type { ProposalSnapshot } from '../features/proposal/types';
 import {
     buildProposalDocumentData,
+    createInitialDocumentFields,
     createDocumentFileName,
     validateDocumentData,
+    validateDocumentPackage,
 } from './documentData';
 import { createSessionReference } from './reference';
 
@@ -58,5 +60,29 @@ describe('document data', () => {
         expect(createDocumentFileName('executive-summary', data, 'docx')).toBe(
             'SofiaTech_ExecutiveSummary_CEBU_CITY_2026-07-12_ST-20260712-ABC123.docx',
         );
+    });
+
+    it('creates fresh initial fields with explicit signatory defaults', () => {
+        const fields = createInitialDocumentFields({
+            signatoryName: 'Sofia Technology',
+            signatoryTitle: 'Authorized Representative',
+        });
+
+        expect(fields).toMatchObject({
+            recipientName: '',
+            signatoryName: 'Sofia Technology',
+            signatoryTitle: 'Authorized Representative',
+        });
+        expect(fields).not.toBe(createInitialDocumentFields());
+    });
+
+    it('validates every template required by a complete package without duplicates', () => {
+        const data = buildProposalDocumentData(snapshot, {}, new Date(), 'ST-20260712-ABC123');
+        const errors = validateDocumentPackage(data);
+
+        expect(errors.map((error) => error.field)).toEqual(expect.arrayContaining([
+            'recipientName', 'signatoryName', 'quotationValidityDays', 'meetingPurpose', 'meetingDate', 'contactDetails',
+        ]));
+        expect(new Set(errors.map((error) => `${error.field}:${error.message}`)).size).toBe(errors.length);
     });
 });

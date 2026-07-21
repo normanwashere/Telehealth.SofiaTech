@@ -23,7 +23,7 @@ describe('DocumentCenter', () => {
         const renderDocx = vi.fn(async () => new Blob(['PK'], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }));
         render(<DocumentCenter isOpen snapshot={snapshot} onClose={vi.fn()} renderPdf={renderPdf} renderDocx={renderDocx} />);
 
-        expect(screen.getByRole('button', { name: 'Export PDF' })).toBeDisabled();
+        expect(screen.getByRole('button', { name: 'Export PDF' })).toBeEnabled();
         fireEvent.change(screen.getByLabelText('Recipient name'), { target: { value: 'Mayor Sample' } });
         fireEvent.change(screen.getByLabelText('Signatory name'), { target: { value: 'Sofia Technology' } });
 
@@ -91,5 +91,41 @@ describe('DocumentCenter', () => {
 
         fireEvent.keyDown(document, { key: 'Tab', shiftKey: true });
         expect(last).toHaveFocus();
+    });
+
+    it('applies an office preset without changing the recipient name', () => {
+        render(<DocumentCenter isOpen snapshot={snapshot} onClose={vi.fn()} />);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Office of the Mayor' }));
+        expect(screen.getByLabelText('Recipient office')).toHaveValue('Office of the Mayor');
+        expect(screen.getByLabelText('Recipient name')).toHaveValue('');
+    });
+
+    it('focuses and describes the first invalid field when export is attempted', () => {
+        render(<DocumentCenter isOpen snapshot={snapshot} onClose={vi.fn()} />);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Export PDF' }));
+        const recipient = screen.getByLabelText('Recipient name');
+        expect(recipient).toHaveFocus();
+        expect(recipient).toHaveAttribute('aria-invalid', 'true');
+        expect(recipient).toHaveAttribute('aria-describedby', 'document-field-recipientName-error');
+        expect(screen.getByText('Recipient name is required.').parentElement).toHaveAttribute('role', 'alert');
+    });
+
+    it('exports a complete local package after all package fields are present', async () => {
+        const renderPackage = vi.fn(async () => new Blob(['zip'], { type: 'application/zip' }));
+        render(<DocumentCenter isOpen snapshot={snapshot} onClose={vi.fn()} renderPackage={renderPackage} />);
+
+        fireEvent.change(screen.getByLabelText('Recipient name'), { target: { value: 'Mayor Sample' } });
+        fireEvent.change(screen.getByLabelText('Signatory name'), { target: { value: 'Sofia Technology' } });
+        fireEvent.click(screen.getByRole('tab', { name: 'Quotation' }));
+        fireEvent.change(screen.getByLabelText('Quotation validity in days'), { target: { value: '30' } });
+        fireEvent.click(screen.getByRole('tab', { name: 'Invitation' }));
+        fireEvent.change(screen.getByLabelText('Meeting purpose'), { target: { value: 'Project presentation' } });
+        fireEvent.change(screen.getByLabelText('Proposed meeting date'), { target: { value: '2026-08-01' } });
+        fireEvent.change(screen.getByLabelText('Contact details'), { target: { value: 'hello@sofia.example' } });
+
+        fireEvent.click(screen.getByRole('button', { name: 'Export Complete Package' }));
+        await waitFor(() => expect(renderPackage).toHaveBeenCalledOnce());
     });
 });
