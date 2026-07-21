@@ -18,6 +18,7 @@ const snapshot: ProposalSnapshot = {
     totalProjectCost: 49_950_000,
     totalTraditionalValue: 660_000_000,
     totalSavings: 610_050_000,
+    dataRetrievedAt: '2026-07-11T23:58:00.000Z',
     generatedAt: '2026-07-12T00:00:00.000Z',
 };
 
@@ -38,6 +39,7 @@ describe('document data', () => {
         expect(data.financials.totalProjectCost).toBe(49_950_000);
         expect(data.location.locationId).toBe(9);
         expect(data.reference).toBe('ST-20260712-ABC123');
+        expect(data.dataRetrievedAt).toBe('2026-07-11T23:58:00.000Z');
     });
 
     it('requires quotation validity and invitation meeting details', () => {

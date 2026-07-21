@@ -12,5 +12,6 @@ export interface ProposalSnapshot {
     totalProjectCost: number;
     totalTraditionalValue: number;
     totalSavings: number;
+    dataRetrievedAt?: string;
     generatedAt: string;
 }

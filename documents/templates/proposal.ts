@@ -5,7 +5,7 @@ const money = (value: number) => `PHP ${Math.round(value).toLocaleString('en-PH'
 export function buildProposalSections(data: ProposalDocumentData): DocumentSection[] {
     return [
         { kind: 'heading', text: 'LGU Digital Health Project Proposal', level: 1 },
-        { kind: 'metadata', rows: [['Reference', data.reference], ['Prepared for', data.fields.recipientName], ['Location', `${data.location.municipalityDistrict}, ${data.location.provinceCity}`], ['Date', data.generatedDate]] },
+        { kind: 'metadata', rows: [['Reference', data.reference], ['Prepared for', data.fields.recipientName], ['Location', `${data.location.municipalityDistrict}, ${data.location.provinceCity}`], ['Date', data.generatedDate], ['Live data retrieved', data.dataRetrievedAt]] },
         { kind: 'metrics', items: [{ label: 'Target units', value: data.proposal.units.toLocaleString('en-PH') }, { label: 'Project estimate', value: money(data.financials.totalProjectCost) }, { label: 'Estimated savings', value: money(data.financials.totalSavings) }] },
         { kind: 'heading', text: 'Executive Overview', level: 2 },
         { kind: 'paragraph', text: data.fields.introductoryMessage || `Sofia Technology proposes a digital health access program for ${data.location.municipalityDistrict}, designed around live voter demographic data and the selected rollout assumptions.` },

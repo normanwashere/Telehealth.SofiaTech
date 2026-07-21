@@ -200,6 +200,9 @@ const ProposalSection: React.FC = () => {
     // Calculate totals for percentages
     const totalGen = useMemo(() => chartData.gen.reduce((acc, curr) => acc + curr.value, 0), [chartData.gen]);
     const totalSex = useMemo(() => chartData.sex.reduce((acc, curr) => acc + curr.value, 0), [chartData.sex]);
+    const ageSummary = `Age distribution: ${chartData.age.map((group) => `${group.name}, male ${group.Male.toLocaleString()} and female ${group.Female.toLocaleString()}`).join('; ')}.`;
+    const generationSummary = `Generational mix: ${chartData.gen.map((group) => `${group.name} ${Number(group.value).toLocaleString()}`).join('; ')}.`;
+    const genderSummary = `Gender ratio: ${chartData.sex.map((group) => `${group.name} ${Number(group.value).toLocaleString()}`).join('; ')}.`;
 
     const COLORS = ['#14b8a6', '#f97316', '#8b5cf6', '#f59e0b'];
     const SEX_COLORS = ['#3b82f6', '#ec4899'];
@@ -248,9 +251,10 @@ const ProposalSection: React.FC = () => {
             totalProjectCost,
             totalTraditionalValue,
             totalSavings,
+            dataRetrievedAt: demographicState.retrievedAt ?? undefined,
             generatedAt: new Date().toISOString(),
         };
-    }, [bundlePrice, currentRecord, includedHardwareSets, isCustomQuote, planType, selectedLocation, totalProjectCost, totalSavings, totalTraditionalValue, totalVoters, units]);
+    }, [bundlePrice, currentRecord, demographicState.retrievedAt, includedHardwareSets, isCustomQuote, planType, selectedLocation, totalProjectCost, totalSavings, totalTraditionalValue, totalVoters, units]);
 
     // Handle Plan Toggle
     const togglePlan = (type: PlanType) => {
@@ -407,7 +411,8 @@ const ProposalSection: React.FC = () => {
                                     <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-pink-500"></span> F</span>
                                 </div>
                             </div>
-                            <div className="flex-grow relative z-10">
+                            <p id="age-chart-summary" className="sr-only">{ageSummary}</p>
+                            <div className="flex-grow relative z-10" aria-describedby="age-chart-summary">
                                 <ResponsiveContainer width="100%" height="100%">
                                     <BarChart layout="vertical" data={chartData.age} margin={{ left: 0, right: 10, top: 0, bottom: 0 }} barGap={2}>
                                         <XAxis type="number" hide />
@@ -433,7 +438,8 @@ const ProposalSection: React.FC = () => {
                                 <h3 className="font-bold text-white text-lg">Generational Mix</h3>
                                 <p className="text-xs text-slate-400">Voter Segments</p>
                             </div>
-                            <div className="flex-grow relative z-10">
+                            <p id="generation-chart-summary" className="sr-only">{generationSummary}</p>
+                            <div className="flex-grow relative z-10" aria-describedby="generation-chart-summary">
                                 <ResponsiveContainer width="100%" height="100%">
                                     <PieChart>
                                         <Pie data={chartData.gen} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius="55%" outerRadius="75%" paddingAngle={5}>
@@ -468,7 +474,8 @@ const ProposalSection: React.FC = () => {
                                 <h3 className="font-bold text-white text-lg">Gender Ratio</h3>
                                 <p className="text-xs text-slate-400">Demographic Split</p>
                             </div>
-                            <div className="flex-grow relative z-10">
+                            <p id="gender-chart-summary" className="sr-only">{genderSummary}</p>
+                            <div className="flex-grow relative z-10" aria-describedby="gender-chart-summary">
                                 <ResponsiveContainer width="100%" height="100%">
                                     <PieChart>
                                         <Pie data={chartData.sex} dataKey="value" nameKey="name" cx="50%" cy="50%" startAngle={180} endAngle={0} innerRadius="60%" outerRadius="90%" paddingAngle={2}>

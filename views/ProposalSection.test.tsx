@@ -49,6 +49,7 @@ vi.mock('../hooks/useLocationDemographics', () => ({
             'All Ages Female': 5200,
         },
         status: id === null ? 'idle' : 'success',
+        retrievedAt: id === null ? null : '2026-07-21T05:00:00.000Z',
         error: null,
         retry: vi.fn(),
     }),
@@ -116,5 +117,13 @@ describe('ProposalSection live location selection', () => {
         expect(screen.getByRole('spinbutton', { name: 'Beneficiary count' })).toHaveValue(10_000);
         expect(screen.getByRole('slider', { name: 'Unit price' })).toHaveValue('999');
         await waitFor(() => expect(screen.getByTestId('search')).toHaveTextContent('?location=2&plan=individual&units=10000'));
+    });
+
+    it('provides text equivalents for demographic charts', async () => {
+        renderProposal('/proposal?location=2');
+
+        await waitFor(() => expect(screen.getByText(/Age distribution:/i)).toBeInTheDocument());
+        expect(screen.getByText(/Generational mix:/i)).toBeInTheDocument();
+        expect(screen.getByText(/Gender ratio:/i)).toHaveTextContent('Male 4,800; Female 5,200');
     });
 });

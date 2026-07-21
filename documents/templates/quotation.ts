@@ -5,7 +5,7 @@ const money = (value: number) => `PHP ${Math.round(value).toLocaleString('en-PH'
 export function buildQuotationSections(data: ProposalDocumentData): DocumentSection[] {
     return [
         { kind: 'heading', text: 'Formal Quotation', level: 1 },
-        { kind: 'metadata', rows: [['Reference', data.reference], ['Prepared for', data.fields.recipientName], ['Office', data.fields.recipientOffice], ['Date', data.generatedDate], ['Validity', `${data.fields.quotationValidityDays} days`]] },
+        { kind: 'metadata', rows: [['Reference', data.reference], ['Prepared for', data.fields.recipientName], ['Office', data.fields.recipientOffice], ['Date', data.generatedDate], ['Validity', `${data.fields.quotationValidityDays} days`], ['Live data retrieved', data.dataRetrievedAt]] },
         { kind: 'paragraph', text: data.fields.subject || `Digital health coverage for ${data.location.municipalityDistrict}` },
         { kind: 'table', headers: ['Item', 'Quantity', 'Unit price', 'Amount'], rows: [[data.proposal.planType === 'individual' ? 'Annual individual coverage' : 'Annual family care bundle', data.proposal.units.toLocaleString('en-PH'), money(data.proposal.bundlePrice), money(data.financials.totalProjectCost)], ['Included hardware sets', data.proposal.includedHardwareSets.toLocaleString('en-PH'), 'Included', 'Included']] },
         { kind: 'total', label: 'Estimated project total', value: money(data.financials.totalProjectCost), supportingText: `Reference ${data.reference}` },

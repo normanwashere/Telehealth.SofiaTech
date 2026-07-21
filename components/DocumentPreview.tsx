@@ -38,7 +38,7 @@ export function DocumentPreview({ type, data }: { type: DocumentType; data: Prop
     return (
         <article className="mx-auto min-h-[900px] max-w-[794px] bg-white text-[#10231D] shadow-xl" aria-label="Document preview">
             <header className="bg-[#064E3B] px-8 py-8">
-                <div className="mb-8 flex items-start justify-between gap-5"><div><p className="text-sm font-black tracking-normal text-white">SOFIA TECHNOLOGY</p><p className="mt-1 text-[10px] font-bold uppercase text-[#6EE7B7]">{presentation.kicker}</p></div><p className="text-right text-[10px] text-emerald-100">{data.reference}<br />{data.generatedDate}</p></div>
+                <div className="mb-8 flex items-start justify-between gap-5"><div><p className="text-sm font-black tracking-normal text-white">SOFIA TECHNOLOGY</p><p className="mt-1 text-[10px] font-bold uppercase text-[#6EE7B7]">{presentation.kicker}</p></div><p className="text-right text-[10px] text-emerald-100">{data.reference}<br />{data.generatedDate}<br />Live data retrieved {new Date(data.dataRetrievedAt).toLocaleString()}</p></div>
                 <PreviewSection section={title} />
                 <p className="mt-3 text-sm text-emerald-100">{data.location.municipalityDistrict}, {data.location.provinceCity}</p>
             </header>

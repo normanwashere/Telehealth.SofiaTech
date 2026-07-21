@@ -26,6 +26,7 @@ export interface ProposalDocumentData {
     generatedDate: string;
     location: LocationDirectoryEntry;
     datasetLabel: string;
+    dataRetrievedAt: string;
     proposal: {
         planType: PlanType;
         units: number;

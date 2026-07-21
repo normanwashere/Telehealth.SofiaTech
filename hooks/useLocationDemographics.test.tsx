@@ -49,4 +49,12 @@ describe('useLocationDemographics', () => {
         await waitFor(() => expect(result.current.status).toBe('success'));
         expect(result.current.demographics?.location_id).toBe(4);
     });
+
+    it('records when the live demographic record was retrieved', async () => {
+        const fetcher = vi.fn(async () => record(7));
+        const { result } = renderHook(() => useLocationDemographics(7, fetcher));
+
+        await waitFor(() => expect(result.current.status).toBe('success'));
+        expect(result.current.retrievedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+    });
 });

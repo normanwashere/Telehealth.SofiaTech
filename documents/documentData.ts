@@ -36,6 +36,7 @@ export function buildProposalDocumentData(
         generatedDate: now.toISOString().slice(0, 10),
         location: { ...snapshot.location },
         datasetLabel: snapshot.datasetLabel,
+        dataRetrievedAt: snapshot.dataRetrievedAt ?? snapshot.generatedAt,
         proposal: {
             planType: snapshot.planType,
             units: snapshot.units,

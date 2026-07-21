@@ -14,12 +14,14 @@ export function useLocationDemographics(
     const [demographics, setDemographics] = useState<LocationDemographics | null>(null);
     const [status, setStatus] = useState<DemographicStatus>('idle');
     const [error, setError] = useState<unknown>(null);
+    const [retrievedAt, setRetrievedAt] = useState<string | null>(null);
     const [requestVersion, setRequestVersion] = useState(0);
     const requestToken = useRef(0);
 
     useEffect(() => {
         const token = ++requestToken.current;
         setError(null);
+        setRetrievedAt(null);
 
         if (locationId === null) {
             setDemographics(null);
@@ -32,6 +34,7 @@ export function useLocationDemographics(
             (record) => {
                 if (token !== requestToken.current) return;
                 setDemographics(record);
+                setRetrievedAt(new Date().toISOString());
                 setStatus('success');
             },
             (nextError) => {
@@ -49,5 +52,5 @@ export function useLocationDemographics(
 
     const retry = useCallback(() => setRequestVersion((version) => version + 1), []);
 
-    return { demographics, status, error, retry };
+    return { demographics, status, error, retrievedAt, retry };
 }

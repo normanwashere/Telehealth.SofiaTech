@@ -90,7 +90,7 @@ export function ProposalOutcome({ snapshot, customQuote = null, onGenerateDocume
                     <h2 id="proposal-ready-title" className="mt-2 text-3xl font-black text-white">Proposal Ready</h2>
                     <p className="mt-2 text-slate-400">{snapshot.location.municipalityDistrict}, {snapshot.location.provinceCity}</p>
                 </div>
-                <p className="text-sm text-slate-500">Source: {snapshot.datasetLabel}</p>
+                <p className="text-sm text-slate-500">Source: {snapshot.datasetLabel}{snapshot.dataRetrievedAt ? ` | Retrieved ${new Date(snapshot.dataRetrievedAt).toLocaleString()}` : ''}</p>
             </div>
 
             <div className="mt-8 grid gap-4 sm:grid-cols-3">
