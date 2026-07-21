@@ -204,8 +204,8 @@ export function DocumentCenter({
                     <button ref={closeButtonRef} type="button" onClick={requestClose} aria-label="Close document center" className="h-10 w-10 text-2xl text-slate-300"><i className="ph ph-x" aria-hidden="true" /></button>
                 </header>
 
-                <div className="grid min-h-0 flex-1 lg:grid-cols-[420px_1fr]">
-                    <aside className="overflow-y-auto border-r border-white/10 p-5">
+                <div className="grid min-h-0 flex-1 grid-rows-2 lg:grid-cols-[420px_1fr] lg:grid-rows-1">
+                    <aside className="min-h-0 overflow-y-auto border-r border-white/10 p-5">
                         <div className="grid grid-cols-2 gap-2" role="tablist" aria-label="Document template">
                             {templateLabels.map(([value, label]) => <button key={value} type="button" role="tab" aria-selected={type === value} onClick={() => setType(value)} className={`border px-3 py-2 text-sm font-bold ${type === value ? 'border-emerald-400 bg-emerald-500/15 text-emerald-300' : 'border-white/10 text-slate-300'}`}>{label}</button>)}
                         </div>
@@ -243,7 +243,7 @@ export function DocumentCenter({
                         <button type="button" disabled={packageErrors.length > 0 || exporting !== null} onClick={exportCompletePackage} className="mt-3 w-full border border-sky-400 bg-sky-500/10 px-3 py-3 font-bold text-sky-200 disabled:opacity-40">{exporting === 'package' ? 'Generating package...' : 'Export Complete Package'}</button>
                         <p className="mt-4 text-xs leading-5 text-slate-500">Files are generated on this device and are not saved, uploaded, approved, or signed by the application.</p>
                     </aside>
-                    <main className="overflow-y-auto bg-slate-800 p-4 md:p-8"><DocumentPreview type={type} data={data} /></main>
+                    <main className="min-h-0 overflow-y-auto bg-slate-800 p-4 md:p-8"><DocumentPreview type={type} data={data} /></main>
                 </div>
             </div>
 

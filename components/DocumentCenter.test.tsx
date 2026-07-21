@@ -128,4 +128,12 @@ describe('DocumentCenter', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Export Complete Package' }));
         await waitFor(() => expect(renderPackage).toHaveBeenCalledOnce());
     });
+
+    it('constrains both document panes for independent mobile scrolling', () => {
+        render(<DocumentCenter isOpen snapshot={snapshot} onClose={vi.fn()} />);
+
+        expect(screen.getByRole('complementary')).toHaveClass('min-h-0', 'overflow-y-auto');
+        expect(screen.getByRole('main')).toHaveClass('min-h-0', 'overflow-y-auto');
+        expect(screen.getByRole('main').parentElement).toHaveClass('grid-rows-2', 'lg:grid-rows-1');
+    });
 });
