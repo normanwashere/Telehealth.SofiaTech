@@ -33,6 +33,12 @@ export const PROPOSAL_ASSUMPTIONS = Object.freeze({
     defaultCoverageRate: 0.30,
 });
 
+export function normalizeUnits(value: number, minimum: number, maximum: number, step = 100): number {
+    const boundedMaximum = Math.max(minimum, Math.floor(maximum / step) * step);
+    const rounded = Math.round(value / step) * step;
+    return Math.min(Math.max(rounded, minimum), boundedMaximum);
+}
+
 export function getSuggestedPrice(units: number, planType: PlanType): number | null {
     if (planType === 'individual') {
         if (units < 50_000) return null;
@@ -53,7 +59,8 @@ export function getDefaultUnits(planType: PlanType, totalVoters: number): number
         ? totalVoters
         : totalVoters / PROPOSAL_ASSUMPTIONS.householdSize;
     const minimum = planType === 'individual' ? 1_000 : 200;
-    return Math.max(Math.round(populationUnits * PROPOSAL_ASSUMPTIONS.defaultCoverageRate), minimum);
+    const maximum = Math.max(Math.round(populationUnits), minimum);
+    return normalizeUnits(populationUnits * PROPOSAL_ASSUMPTIONS.defaultCoverageRate, minimum, maximum);
 }
 
 export function calculateProposal(input: ProposalCalculationInput): ProposalCalculationResult {

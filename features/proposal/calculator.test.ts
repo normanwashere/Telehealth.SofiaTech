@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calculateProposal, getDefaultUnits, PROPOSAL_ASSUMPTIONS } from './calculator';
+import { calculateProposal, getDefaultUnits, normalizeUnits, PROPOSAL_ASSUMPTIONS } from './calculator';
 
 describe('proposal calculator', () => {
     it.each([
@@ -39,5 +39,12 @@ describe('proposal calculator', () => {
     it('defaults to 30 percent of the selected live population', () => {
         expect(getDefaultUnits('individual', 10_000)).toBe(3_000);
         expect(getDefaultUnits('family', 10_000)).toBe(600);
+        expect(getDefaultUnits('individual', 217_676)).toBe(65_300);
+    });
+
+    it('normalizes coverage to the calculator step and live bounds', () => {
+        expect(normalizeUnits(65_303, 1_000, 217_676)).toBe(65_300);
+        expect(normalizeUnits(999_999, 1_000, 217_676)).toBe(217_600);
+        expect(normalizeUnits(50, 1_000, 217_676)).toBe(1_000);
     });
 });

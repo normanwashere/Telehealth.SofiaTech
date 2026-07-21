@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import type { PlanType, ProposalCalculationResult } from './calculator';
+import { normalizeUnits, type PlanType, type ProposalCalculationResult } from './calculator';
 
 interface ProjectCalculatorProps {
     planType: PlanType;
@@ -16,8 +16,6 @@ const formatCurrency = (value: number | null) => value === null
     : new Intl.NumberFormat('en-PH', {
         style: 'currency', currency: 'PHP', maximumFractionDigits: 0,
     }).format(value);
-
-const clamp = (value: number, minimum: number, maximum: number) => Math.min(Math.max(value, minimum), maximum);
 
 export function ProjectCalculator({
     planType, units, totalVoters, priceOverride, calculation, onUnitsChange, onPriceOverrideChange,
@@ -37,14 +35,14 @@ export function ProjectCalculator({
 
     const commitDraftUnits = () => {
         const parsed = Number.parseInt(draftUnits.replace(/,/g, ''), 10);
-        const nextUnits = clamp(Number.isFinite(parsed) ? parsed : units, minimumUnits, maximumUnits);
+        const nextUnits = normalizeUnits(Number.isFinite(parsed) ? parsed : units, minimumUnits, maximumUnits);
         setDraftUnits(String(nextUnits));
         onUnitsChange(nextUnits);
     };
 
     const applyCoveragePreset = (percentage: number) => {
-        const rawUnits = Math.round((coverageBase * percentage) / 100 / 100) * 100;
-        onUnitsChange(clamp(rawUnits, minimumUnits, maximumUnits));
+        const rawUnits = (coverageBase * percentage) / 100;
+        onUnitsChange(normalizeUnits(rawUnits, minimumUnits, maximumUnits));
     };
 
     const coveragePercent = coverageBase > 0 ? (units / coverageBase) * 100 : 0;
