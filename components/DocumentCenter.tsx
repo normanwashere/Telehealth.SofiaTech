@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { ProposalSnapshot } from '../features/proposal/types';
 import {
     buildProposalDocumentData,
@@ -46,6 +47,7 @@ export function DocumentCenter({
     renderPdf = defaultPdfRenderer,
     renderDocx = defaultDocxRenderer,
 }: DocumentCenterProps) {
+    const [mounted, setMounted] = useState(false);
     const [type, setType] = useState<DocumentType>('proposal');
     const [fields, setFields] = useState<DocumentFields>(EMPTY_DOCUMENT_FIELDS);
     const [reference, setReference] = useState(() => createSessionReference());
@@ -53,6 +55,18 @@ export function DocumentCenter({
     const [confirmClose, setConfirmClose] = useState(false);
     const [exporting, setExporting] = useState<'pdf' | 'docx' | null>(null);
     const [exportError, setExportError] = useState('');
+    const panelRef = useRef<HTMLDivElement>(null);
+    const closeButtonRef = useRef<HTMLButtonElement>(null);
+    const isDirtyRef = useRef(isDirty);
+    const confirmCloseRef = useRef(confirmClose);
+
+    isDirtyRef.current = isDirty;
+    confirmCloseRef.current = confirmClose;
+
+    useEffect(() => {
+        setMounted(true);
+        return () => setMounted(false);
+    }, []);
 
     useEffect(() => {
         if (!isOpen) return;
@@ -70,8 +84,6 @@ export function DocumentCenter({
     );
     const errors = data ? validateDocumentData(type, data) : [];
 
-    if (!isOpen || !snapshot || !data) return null;
-
     const updateField = (field: keyof DocumentFields, value: string) => {
         setFields((current) => ({ ...current, [field]: value }));
         setIsDirty(true);
@@ -82,6 +94,45 @@ export function DocumentCenter({
         if (isDirty) setConfirmClose(true);
         else onClose();
     };
+
+    useEffect(() => {
+        if (!isOpen || !mounted || !snapshot) return;
+        const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        closeButtonRef.current?.focus();
+
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                if (confirmCloseRef.current) setConfirmClose(false);
+                else if (isDirtyRef.current) setConfirmClose(true);
+                else onClose();
+                return;
+            }
+            if (event.key !== 'Tab' || !panelRef.current) return;
+            const focusable = Array.from(panelRef.current.querySelectorAll<HTMLElement>(
+                'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+            )).filter((element) => !element.hasAttribute('disabled'));
+            if (!focusable.length) return;
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+            }
+        };
+
+        document.addEventListener('keydown', handleKeyDown);
+        return () => {
+            document.removeEventListener('keydown', handleKeyDown);
+            document.body.style.overflow = previousOverflow;
+            previouslyFocused?.focus();
+        };
+    }, [isOpen, mounted, onClose, snapshot]);
 
     const exportDocument = async (format: 'pdf' | 'docx') => {
         if (errors.length) return;
@@ -100,12 +151,14 @@ export function DocumentCenter({
 
     const fieldClass = 'mt-1 w-full border border-slate-600 bg-slate-950 px-3 py-2 text-white focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/30';
 
-    return (
-        <div className="fixed inset-0 z-[100] bg-black/85 p-3 md:p-6" role="dialog" aria-modal="true" aria-labelledby="document-center-title">
+    if (!isOpen || !mounted || !snapshot || !data) return null;
+
+    const documentCenter = (
+        <div ref={panelRef} className="fixed inset-0 z-[100] bg-black/85 p-3 md:p-6" role="dialog" aria-modal="true" aria-labelledby="document-center-title">
             <div className="mx-auto flex h-full max-w-screen-2xl flex-col overflow-hidden bg-slate-900 shadow-2xl">
                 <header className="flex items-center justify-between border-b border-white/10 px-5 py-4">
                     <div><p className="text-xs font-bold uppercase text-emerald-400">Local generation only</p><h2 id="document-center-title" className="text-xl font-black text-white">Generate Documents</h2></div>
-                    <button type="button" onClick={requestClose} aria-label="Close document center" className="h-10 w-10 text-2xl text-slate-300">×</button>
+                    <button ref={closeButtonRef} type="button" onClick={requestClose} aria-label="Close document center" className="h-10 w-10 text-2xl text-slate-300"><i className="ph ph-x" aria-hidden="true" /></button>
                 </header>
 
                 <div className="grid min-h-0 flex-1 lg:grid-cols-[420px_1fr]">
@@ -150,4 +203,6 @@ export function DocumentCenter({
             {confirmClose && <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/70 p-4"><div className="max-w-sm bg-slate-900 p-6 text-center shadow-xl"><h3 className="text-xl font-black text-white">Discard document details?</h3><p className="mt-2 text-sm text-slate-400">These fields exist only in this browser session.</p><div className="mt-6 flex justify-center gap-3"><button type="button" onClick={() => setConfirmClose(false)} className="border border-white/15 px-4 py-2 text-white">Keep editing</button><button type="button" onClick={onClose} className="bg-red-500 px-4 py-2 font-bold text-white">Discard and close</button></div></div></div>}
         </div>
     );
+
+    return createPortal(documentCenter, document.body);
 }

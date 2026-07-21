@@ -57,4 +57,39 @@ describe('DocumentCenter', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Discard and close' }));
         expect(onClose).toHaveBeenCalledOnce();
     });
+
+    it('portals the dialog, locks background scroll, and restores focus after Escape', async () => {
+        const onClose = vi.fn();
+        const opener = document.createElement('button');
+        document.body.appendChild(opener);
+        opener.focus();
+        const { rerender } = render(<DocumentCenter isOpen snapshot={snapshot} onClose={onClose} />);
+
+        const dialog = await screen.findByRole('dialog', { name: 'Generate Documents' });
+        expect(dialog.parentElement).toBe(document.body);
+        expect(document.body.style.overflow).toBe('hidden');
+        expect(screen.getByRole('button', { name: 'Close document center' })).toHaveFocus();
+
+        fireEvent.keyDown(document, { key: 'Escape' });
+        expect(onClose).toHaveBeenCalledOnce();
+        rerender(<DocumentCenter isOpen={false} snapshot={snapshot} onClose={onClose} />);
+        await waitFor(() => expect(opener).toHaveFocus());
+        expect(document.body.style.overflow).toBe('');
+        opener.remove();
+    });
+
+    it('keeps keyboard focus inside the document center', async () => {
+        render(<DocumentCenter isOpen snapshot={snapshot} onClose={vi.fn()} />);
+        const closeButton = await screen.findByRole('button', { name: 'Close document center' });
+        const focusable = Array.from(screen.getByRole('dialog').querySelectorAll<HTMLElement>('button, input, textarea'))
+            .filter((element) => !element.hasAttribute('disabled'));
+        const last = focusable[focusable.length - 1];
+
+        last.focus();
+        fireEvent.keyDown(document, { key: 'Tab' });
+        expect(closeButton).toHaveFocus();
+
+        fireEvent.keyDown(document, { key: 'Tab', shiftKey: true });
+        expect(last).toHaveFocus();
+    });
 });
