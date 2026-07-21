@@ -48,7 +48,7 @@ export function ProjectCalculator({
     const coveragePercent = coverageBase > 0 ? (units / coverageBase) * 100 : 0;
 
     return (
-        <section className="mt-12 glass-strong border border-emerald-500/30 rounded-2xl p-6 md:p-10 shadow-2xl" aria-labelledby="project-calculator-title">
+        <section className="mt-12 scroll-mb-36 glass-strong border border-emerald-500/30 rounded-2xl p-6 md:p-10 shadow-2xl" aria-labelledby="project-calculator-title">
             <header className="flex items-center gap-4 mb-8">
                 <div className="w-12 h-12 rounded-xl bg-emerald-500 text-slate-950 flex items-center justify-center shadow-lg shadow-emerald-500/20" aria-hidden="true">
                     <i className="ph ph-calculator text-2xl font-bold" />

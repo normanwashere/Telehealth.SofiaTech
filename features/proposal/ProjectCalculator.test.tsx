@@ -97,4 +97,10 @@ describe('ProjectCalculator', () => {
         expect(screen.getByRole('status', { name: 'Pricing status' })).toHaveTextContent('Custom quotation required');
         expect(screen.getByText('Total project cost')).toBeInTheDocument();
     });
+
+    it('reserves footer clearance when focused or scrolled into view', () => {
+        renderCalculator();
+
+        expect(screen.getByRole('region', { name: 'Project Calculator' })).toHaveClass('scroll-mb-36');
+    });
 });

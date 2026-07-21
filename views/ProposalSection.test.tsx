@@ -94,6 +94,27 @@ describe('ProposalSection live location selection', () => {
         fireEvent.change(screen.getByLabelText('Province/City'), { target: { value: 'BULACAN' } });
         fireEvent.change(screen.getByLabelText('Municipality/District'), { target: { value: '2' } });
 
-        await waitFor(() => expect(screen.getByTestId('search')).toHaveTextContent('?location=2'));
+        await waitFor(() => expect(screen.getByTestId('search')).toHaveTextContent('?location=2&plan=individual&units=3000'));
+    });
+
+    it('restores a complete calculator scenario from the URL', async () => {
+        renderProposal('/proposal?location=2&plan=family&units=1800&price=3250');
+
+        await waitFor(() => expect(screen.getByLabelText('Municipality/District')).toHaveValue('2'));
+        expect(screen.getByRole('button', { name: 'Family Care Bundle' })).toHaveAttribute('aria-pressed', 'true');
+        expect(screen.getByRole('button', { name: 'Individual Coverage' })).toHaveAttribute('aria-pressed', 'false');
+        expect(screen.getByRole('spinbutton', { name: 'Household count' })).toHaveValue(1_800);
+        expect(screen.getByRole('slider', { name: 'Family bundle price' })).toHaveValue('3250');
+        await waitFor(() => expect(screen.getByTestId('search')).toHaveTextContent('?location=2&plan=family&units=1800&price=3250'));
+    });
+
+    it('normalizes invalid scenario values against the live location', async () => {
+        renderProposal('/proposal?location=2&plan=other&units=999999&price=5000');
+
+        await waitFor(() => expect(screen.getByLabelText('Municipality/District')).toHaveValue('2'));
+        expect(screen.getByRole('button', { name: 'Individual Coverage' })).toHaveAttribute('aria-pressed', 'true');
+        expect(screen.getByRole('spinbutton', { name: 'Beneficiary count' })).toHaveValue(10_000);
+        expect(screen.getByRole('slider', { name: 'Unit price' })).toHaveValue('999');
+        await waitFor(() => expect(screen.getByTestId('search')).toHaveTextContent('?location=2&plan=individual&units=10000'));
     });
 });

@@ -58,6 +58,7 @@ describe('ProposalOutcome', () => {
         expect(screen.getByText('₱49,950,000')).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Generate Documents' })).toBeEnabled();
         expect(screen.getByText(/Financial figures are estimates/i)).toBeInTheDocument();
+        expect(heading.closest('section')).toHaveClass('scroll-mb-36');
     });
 
     it('copies the current shareable URL', async () => {

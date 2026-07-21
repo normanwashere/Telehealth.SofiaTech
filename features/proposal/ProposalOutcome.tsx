@@ -42,7 +42,7 @@ export function ProposalOutcome({ snapshot, customQuote = null, onGenerateDocume
         const unitLabel = customQuote.planType === 'individual' ? 'beneficiaries' : 'households';
 
         return (
-            <section className="glass-strong min-h-[560px] border border-amber-500/30 rounded-2xl p-8 md:p-12 flex flex-col justify-between" aria-labelledby="custom-quotation-title">
+            <section className="scroll-mb-36 glass-strong min-h-[560px] border border-amber-500/30 rounded-2xl p-8 md:p-12 flex flex-col justify-between" aria-labelledby="custom-quotation-title">
                 <div>
                     <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
                         <div>
@@ -83,7 +83,7 @@ export function ProposalOutcome({ snapshot, customQuote = null, onGenerateDocume
     }
 
     return (
-        <section className="glass-strong min-h-[560px] border border-emerald-500/30 rounded-2xl p-8 md:p-12" aria-labelledby="proposal-ready-title">
+        <section className="scroll-mb-36 glass-strong min-h-[560px] border border-emerald-500/30 rounded-2xl p-8 md:p-12" aria-labelledby="proposal-ready-title">
             <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
                 <div>
                     <p className="text-xs font-bold uppercase tracking-widest text-emerald-400">Decision package</p>

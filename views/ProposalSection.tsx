@@ -5,11 +5,12 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, PieC
 import Modal from '../components/Modal';
 import { useLocationDirectory } from '../hooks/useLocationDirectory';
 import { useLocationDemographics } from '../hooks/useLocationDemographics';
-import { calculateProposal, getDefaultUnits, PROPOSAL_ASSUMPTIONS, type PlanType } from '../features/proposal/calculator';
+import { calculateProposal, getDefaultUnits, normalizeUnits, PROPOSAL_ASSUMPTIONS, type PlanType } from '../features/proposal/calculator';
 import { ProposalOutcome } from '../features/proposal/ProposalOutcome';
 import type { ProposalSnapshot } from '../features/proposal/types';
 import { DocumentCenter } from '../components/DocumentCenter';
 import { ProjectCalculator } from '../features/proposal/ProjectCalculator';
+import { parseProposalScenario, writeProposalScenario } from '../features/proposal/scenario';
 
 const parseLocationId = (value: string | null) => {
     if (!value || !/^\d+$/.test(value)) return null;
@@ -24,7 +25,9 @@ const ProposalSection: React.FC = () => {
     const [selectedRegion, setSelectedRegion] = useState<string>('');
     const [selectedProvince, setSelectedProvince] = useState<string>('');
     const [selectedLocationId, setSelectedLocationId] = useState<number | null>(null);
+    const [scenarioReadyLocationId, setScenarioReadyLocationId] = useState<number | null>(null);
     const demographicState = useLocationDemographics(selectedLocationId);
+    const requestedScenario = useMemo(() => parseProposalScenario(searchParams), [searchParams]);
 
     // Plan State
     const [planType, setPlanType] = useState<PlanType>('individual');
@@ -71,12 +74,29 @@ const ProposalSection: React.FC = () => {
 
     useEffect(() => {
         const currentRecord = demographicState.demographics;
-        if (!currentRecord) return;
+        if (!currentRecord || selectedLocationId === null) return;
         const totalVoters = Number(currentRecord['All Ages Both Sexes']) || 0;
-        setPlanType('individual');
-        setUnits(getDefaultUnits('individual', totalVoters));
-        setPriceOverride(null);
-    }, [demographicState.demographics]);
+        const nextPlanType = requestedScenario.planType ?? 'individual';
+        const minimumUnits = nextPlanType === 'individual' ? 1_000 : 200;
+        const populationUnits = nextPlanType === 'individual'
+            ? totalVoters
+            : Math.round(totalVoters / PROPOSAL_ASSUMPTIONS.householdSize);
+        const maximumUnits = Math.max(populationUnits, minimumUnits);
+        const requestedUnits = requestedScenario.units ?? getDefaultUnits(nextPlanType, totalVoters);
+        const nextUnits = normalizeUnits(requestedUnits, minimumUnits, maximumUnits);
+        const minimumPrice = nextPlanType === 'individual' ? 899 : 2_499;
+        const maximumPrice = nextPlanType === 'individual' ? 999 : 3_999;
+        const nextPrice = requestedScenario.priceOverride !== null
+            && requestedScenario.priceOverride >= minimumPrice
+            && requestedScenario.priceOverride <= maximumPrice
+            ? requestedScenario.priceOverride
+            : null;
+
+        setPlanType(nextPlanType);
+        setUnits(nextUnits);
+        setPriceOverride(nextPrice);
+        setScenarioReadyLocationId(selectedLocationId);
+    }, [demographicState.demographics, requestedScenario.planType, requestedScenario.priceOverride, requestedScenario.units, selectedLocationId]);
 
     const currentRecord = demographicState.demographics;
     const selectedMunicipality = selectedLocation?.municipalityDistrict ?? '';
@@ -84,13 +104,21 @@ const ProposalSection: React.FC = () => {
     const clearLocationParam = () => {
         const next = new URLSearchParams(searchParams);
         next.delete('location');
+        next.delete('plan');
+        next.delete('units');
+        next.delete('price');
+        setScenarioReadyLocationId(null);
         setSearchParams(next, { replace: true });
     };
 
     const handleLocationChange = (value: string) => {
         const nextId = parseLocationId(value);
         setSelectedLocationId(nextId);
+        setScenarioReadyLocationId(null);
         const next = new URLSearchParams(searchParams);
+        next.delete('plan');
+        next.delete('units');
+        next.delete('price');
         if (nextId === null) next.delete('location');
         else next.set('location', String(nextId));
         setSearchParams(next, { replace: true });
@@ -177,6 +205,18 @@ const ProposalSection: React.FC = () => {
     const SEX_COLORS = ['#3b82f6', '#ec4899'];
     const totalVoters = currentRecord ? Number(currentRecord['All Ages Both Sexes']) || 0 : 0;
     const calculation = calculateProposal({ planType, units, totalVoters, priceOverride });
+
+    useEffect(() => {
+        if (!currentRecord || selectedLocationId === null || scenarioReadyLocationId !== selectedLocationId) return;
+        const withLocation = new URLSearchParams(searchParams);
+        withLocation.delete('location');
+        withLocation.delete('plan');
+        withLocation.delete('units');
+        withLocation.delete('price');
+        withLocation.set('location', String(selectedLocationId));
+        const next = writeProposalScenario(withLocation, { planType, units, priceOverride });
+        if (next.toString() !== searchParams.toString()) setSearchParams(next, { replace: true });
+    }, [currentRecord, planType, priceOverride, scenarioReadyLocationId, searchParams, selectedLocationId, setSearchParams, units]);
     const {
         isCustomQuote,
         bundlePrice,
@@ -470,6 +510,8 @@ const ProposalSection: React.FC = () => {
                         {/* PLAN TOGGLE */}
                         <div className="inline-flex bg-slate-900/80 p-1 rounded-xl border border-slate-700/50 relative">
                             <button
+                                type="button"
+                                aria-pressed={planType === 'individual'}
                                 onClick={() => togglePlan('individual')}
                                 className={`relative px-6 py-2.5 rounded-lg text-sm font-bold transition-all duration-300 z-10 ${planType === 'individual' ? 'text-white shadow-lg' : 'text-slate-400 hover:text-slate-200'
                                     }`}
@@ -477,6 +519,8 @@ const ProposalSection: React.FC = () => {
                                 Individual Coverage
                             </button>
                             <button
+                                type="button"
+                                aria-pressed={planType === 'family'}
                                 onClick={() => togglePlan('family')}
                                 className={`relative px-6 py-2.5 rounded-lg text-sm font-bold transition-all duration-300 z-10 ${planType === 'family' ? 'text-white shadow-lg' : 'text-slate-400 hover:text-slate-200'
                                     }`}
